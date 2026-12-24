@@ -1,0 +1,62 @@
+/* Case, power supply and cables */
+function buildPSU(root, C) {
+  const P = psuPlace(C);
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0)));
+  const g = node(root, 'psu', C.psu.name, { at: P.at, quat: P.quat, ex: P.ex, pose: [0, .5, 0], view: [.35, .6, 1] });
+  g.scale.set(...P.scale);
+  const part = (id, nm, ex, make, o = {}) => { const n = node(o.in || g, id, nm, { ex, view: [.5, .6, 1], ...o }), b = new Batch(); make(b, n); b.done(n); return n; };
+  part('psu-cover', 'Top cover and grille', [0, 12, 0], b => {
+    const s = rr(15, 16, .15); s.holes.push(hole(0, 0, 6.35)); b.ext(TH.case, s, .12, 0, 4.3, 0, H); for (const x of [-1, 1]) for (const y of [-1, 1]) b.screw(x * 6.9, 4.3, y * 7.4, .25, 'y');
+    for (let r = 1.2; r < 6.6; r += .75) b.add(M.aluDark, new THREE.TorusGeometry(r, .055, 6, 56), 0, 4.24, 0, H); for (let i = 0; i < 4; i++) b.cyl(M.aluDark, .06, 12.9, 0, 4.18, 0, 'x', 6).add(M.aluDark, new THREE.CylinderGeometry(.06, .06, 12.9, 6), 0, 4.18, 0, H, 0, i * PI / 4);
+    b.cyl(M.gloss, 1.1, .1, 0, 4.3, 0, 'y', 40);
+  });
+  const fan = part('psu-fan', C.psu.f === 'SFX' ? '92 mm fan' : '135 mm fan', [0, 6.6, 0], b => {
+    const s = rr(13.5, 13.5, .8); s.holes.push(hole(0, 0, 6.35)); b.ext(M.plastic, s, 2.2, 0, 4.05, 0, H, 0, 0, .06, 40); for (let i = 0; i < 4; i++) b.box(M.plastic, 5, .2, .4, Math.cos(i * H + .6) * 4, 2, Math.sin(i * H + .6) * 4, 0, 0, -(i * H + .6), 0);
+  });
+  const sp = new THREE.Group(), fb = new Batch(); fb.add(M.plastic2 || (M.plastic2 = new THREE.MeshPhysicalMaterial({ color: 0x17181b, roughness: .45, side: 2 })), bladeGeo(11, 1.9, 6.15, 1.5, { sweep: .6 }), 0, 0, 0, -H).cyl(M.plastic, 1.95, 1.6, 0, .05, 0, 'y', 40); fb.done(sp); sp.position.y = 3; fan.add(sp); PC.spin.push({ g: sp, v: 4, ax: 'y', n: g.userData.n });
+
+  const bd = part('psu-board', 'Power circuit', [0, 0, 0], () => { }, { view: [.5, .7, 1] });
+  part('psu-pcb', 'Main board', [0, -3, 0], b => { b.box(M.pcbGreen, 14, .16, 14, 0, -3.5, 0, 0); smdsY(b); }, { in: bd });
+  part('psu-emi', 'EMI filter', [-3, 1, -6], b => {
+    for (const x of [-4.6, -1.6]) { b.add(M.ferrite, new THREE.TorusGeometry(.95, .4, 12, 32), x, -2.05, -5.4); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const a = s * H - .75 + i * .19; b.add(M.coil, new THREE.TorusGeometry(.48, .075, 6, 16), x + Math.cos(a) * .95, -2.05 + Math.sin(a) * .95, -5.4, H, a, 0, 0); } }
+    b.box(M.yellow, 1.9, 1.5, .8, 1.2, -2.6, -5.4, .06).box(M.yellow, 1.6, 1.3, .7, -3.2, -2.7, -3.7, .06); for (let i = 0; i < 3; i++) b.cyl(M.blue, .42, .22, 3.2 + i * 1.1, -2.7, -5.6, 'z', 20); b.box(M.black, .6, 1, 2, 6.2, -2.9, -5, .04);
+  }, { in: bd });
+  part('psu-pfc', 'PFC inductor and bridge', [-6, 2, 0], b => {
+    b.add(M.ferrite, new THREE.TorusGeometry(1.35, .62, 14, 36), -4.9, -1.35, -1); for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; b.add(M.coil, new THREE.TorusGeometry(.74, .1, 7, 18), -4.9 + Math.cos(a) * 1.35, -1.35 + Math.sin(a) * 1.35, -1, H, a, 0); }
+    b.box(M.alu, .3, 4, 4.6, -2.3, -1.4, -.6, .03); for (let i = 0; i < 6; i++) b.box(M.alu, .9, 3.4, .12, -2.6, -1.5, -2.6 + i * .8, .02); for (let i = 0; i < 3; i++) b.box(M.chip, .4, 1.6, 1.2, -1.95, -1.8, -2 + i * 1.5, .03);
+  }, { in: bd });
+  part('psu-bulk', 'Bulk capacitors', [6, 3, -3], (b, n) => {
+    for (const z of [-3.2, .3]) { b.cyl(M.heat, 1.6, 4.6, 4.9, -1.1, z, 'y', 40).cyl(M.alu, 1.5, .04, 4.9, 1.21, z, 'y', 40).box(M.black, 1.6, .02, .06, 4.9, 1.235, z, 0).box(M.black, .06, .02, 1.6, 4.9, 1.235, z, 0); decal(n, 2.2, 2.4, (c, w, h) => { txt(c, '420V', w / 2, h * .35, h * .2, { f: 'Arial', c: '#e9d9a4' }); txt(c, '680µF', w / 2, h * .6, h * .18, { f: 'Arial', c: '#e9d9a4', w: 500 }); }, [4.9, -.9, z + 1.62]); }
+  }, { in: bd });
+  part('psu-xfmr', 'LLC transformer', [0, 5, 1], b => {
+    b.box(M.ferrite, 3.4, .8, 2.6, 1, .1, .8, .08).box(M.ferrite, 3.4, .8, 2.6, 1, -2.7, .8, .08).box(M.ferrite, .7, 2.6, 2.6, -.4, -1.3, .8, .05).box(M.ferrite, .7, 2.6, 2.6, 2.4, -1.3, .8, .05); b.box(M.yellow, 2, 1.95, 3.6, 1, -1.3, .8, .4); for (let i = 0; i < 5; i++) b.box(M.coil, 2.05, .18, 3.7, 1, -2 + i * .35, .8, .08);
+    b.box(M.ferrite, 1.7, 1.7, 1.6, 1.2, -2.4, -2.8, .06).box(M.yellow, 1.1, 1.2, 2, 1.2, -2.4, -2.8, .15);
+  }, { in: bd });
+  part('psu-secondary', '12 V output stage', [0, 2.6, 6], b => {
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) b.cyl(j ? M.steel : M.heat, .42, j ? 1.1 : 1.9, -4.2 + i * 1.2, j ? -2.85 : -2.45, 4.1 + j * 1.05, 'y', 24).cyl(M.alu, .39, .03, -4.2 + i * 1.2, j ? -2.29 : -1.49, 4.1 + j * 1.05, 'y', 24);
+    b.box(M.alu, 7, 3, .25, .6, -1.9, 3.1, .03); for (let i = 0; i < 9; i++) b.box(M.alu, .1, 2.6, .8, -2.5 + i * .78, -1.8, 3.4, 0); b.box(M.pcbGreen, .14, 3.2, 3.4, -5.4, -1.8, 3.6, 0).box(M.chip, .1, 1, 1, -5.28, -1.6, 3.6, .01).box(M.choke, 1.2, 1.2, 1.2, 5.4, -2.7, 4, .1);
+  }, { in: bd });
+
+  const face = (b, z, make) => { const s = rr(14.9, 8.4, .1); make(s); b.ext(TH.case, s, .12, 0, 0, z - .06); };
+  const sock = [[-5.5, 1.9, 6], [-2.6, 1.9, 4], [0, 1.9, 4], [2.6, 1.9, 4], [5.4, 1.9, 4], [-4.6, -1.2, 10], [1.2, -1.2, 4], [4.4, -1.2, 6]];
+  part('psu-modular', 'Modular output panel', [0, 0, 11], (b, n) => {
+    b.box(M.pcbGreen, 14, 7, .16, 0, -.1, 7.1, 0); for (const [x, y, c] of sock) { b.box(M.plastic, c * .42 + .3, 1.2, 1, x, y, 7.75, .05); for (let i = 0; i < c; i++) for (const s of [-1, 1]) b.box(M.black, .33, .33, .03, x + (i - (c - 1) / 2) * .42, y + s * .22, 8.25, 0).box(M.gold, .1, .1, .04, x + (i - (c - 1) / 2) * .42, y + s * .22, 8.25, 0); }
+  });
+  part('psu-inlet', 'Mains inlet and switch', [0, 0, -7], b => {
+    face(b, -7.94, s => { s.holes.push(slot(-4.6, -1.4, 4.7, 2.5, .3)); for (let y = 0; y < 9; y++) for (let x = 0; x < 16; x++) { const X = -6.6 + x * .86 + (y % 2) * .43, Y = -3.6 + y * .87; if (X < -1.7 && Y < .6 || X > 6.9) continue; s.holes.push(hole(X, Y, .34)); } });
+    b.box(M.plastic, 2.7, 2.3, 1.4, -5.5, -1.4, -7.5, .12).box(M.black, 2.2, 1.6, .1, -5.5, -1.4, -8.2, .02); for (const x of [-.6, 0, .6]) b.box(M.nickel, .14, .6, .5, -5.5 + x, -1.4 + (x ? 0 : .3), -8.15, 0); b.box(M.plastic, 1.5, 2.3, .8, -3.2, -1.4, -7.8, .08).box(M.black, 1.1, 1.7, .3, -3.2, -1.4, -8.2, .08, .14);
+  }, { view: [-.4, .4, -1] });
+  part('psu-shell', 'Steel housing', [0, -6.5, 0], (b, n) => {
+    b.box(TH.case, 15, .12, 16, 0, -4.24, 0, .02); for (const s of [-1, 1]) b.box(TH.case, .12, 8.4, 16, s * 7.44, 0, 0, .02); face(b, 7.94, s => { for (const [x, y, c] of sock) s.holes.push(slot(x, y, c * .42 + .4, 1.3, .08)); });
+    decal(n, 13, 6, (c, w, h) => { const p = C.psu, i = p.tone === 'w' ? '#2b2e33' : '#e4e6e9', i2 = p.tone === 'w' ? '#5d6168' : '#a6aab0'; txt(c, p.brand.toUpperCase(), w * .045, h * .16, h * .13, { a: 'left', f: 'Arial', w: 700, ls: 4, c: i2 }); fitTxt(c, p.line, w * .04, h * .42, h * .26, w * .9, { a: 'left', f: 'Arial', w: 900, c: i }); txt(c, p.w + ' W', w * .04, h * .7, h * .17, { a: 'left', f: 'Arial', w: 700, c: i }); txt(c, `${p.eff}   ${['CABLES ATTACHED', 'SEMI-MODULAR', 'FULLY MODULAR'][p.mod]}`.toUpperCase(), w * .045, h * .88, h * .07, { a: 'left', f: 'Arial', w: 600, c: i2 }); }, [7.51, 0, 0], [0, H, P.flip ? PI : 0], {});
+  }, { view: [1, .4, .5] });
+}
+function smdsY(b) { const R = rng(17); for (let i = 0; i < 160; i++) b.box(R() < .6 ? M.smd : M.smdDark, .12 + R() * .14, .07, .1, -6.6 + R() * 13.2, -3.39, -6.6 + R() * 13.2, 0); for (let i = 0; i < 260; i++) b.add(M.solder, new THREE.SphereGeometry(.07, 5, 3), -6.6 + R() * 13.2, -3.59, -6.6 + R() * 13.2); }
+
+function cutWire(g, at) {
+  const w = node(g, 'cable-wire', 'Inside one wire (enlarged)', { at, ex: [16, 6, 6], only: true, view: [.5, .4, 1] });
+  const part = (k, nm, ex, make) => { const n = node(w, 'wire-' + k, nm, { ex: [ex, 0, 0], view: [.6, .4, 1] }), b = new Batch(); make(b); b.done(n); };
+  part('copper', 'Copper strands', 8, b => { const at = [[0, 0]]; for (let i = 0; i < 6; i++) at.push([Math.cos(i * PI / 3) * .3, Math.sin(i * PI / 3) * .3]); for (let i = 0; i < 12; i++) at.push([Math.cos(i * PI / 6) * .58, Math.sin(i * PI / 6) * .58]); for (const [y, z] of at) { const p = [], r = Math.hypot(y, z), a = Math.atan2(z, y); for (let i = 0; i <= 14; i++) p.push([-5 + i * .92, r * Math.cos(a + i * .16), r * Math.sin(a + i * .16)]); b.tube(M.copper, p, .145, 40, 8); } });
+  part('jacket', 'PVC insulation', 0, b => b.add(M.rubber, new THREE.CylinderGeometry(1, 1, 8.5, 40, 1, true), -1.2, 0, 0, 0, 0, H).ring(M.rubber, 1, .74, .1, 3.05, 0, 0, 'x', 40).ring(M.rubber, 1, .74, .1, -5.4, 0, 0, 'x', 40));
+  part('sleeve', 'Woven PET sleeve', -8, b => { const c = new THREE.CylinderGeometry(1.14, 1.14, 5.5, 40, 1, true), u = c.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 16, u.getY(i) * 13); b.add(M.sleeve, c, -2.7, 0, 0, 0, 0, H).ring(M.sleeve, 1.14, 1.02, .08, 0, 0, 0, 'x', 40).ring(M.sleeve, 1.14, 1.02, .08, -5.45, 0, 0, 'x', 40); });
+}

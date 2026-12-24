@@ -24,7 +24,22 @@ function shopName(cat, o) {
   if (cat === 'cpu') return (o.brand === 'AMD' ? 'AMD ' : 'Intel ') + o.name + ' processor'; if (cat === 'design') return `${o.brand === 'NVIDIA' ? 'NVIDIA' : o.name} ${CAT.gpu[o.gpu].name}${o.fe ? ' Founders Edition' : ''}`;
   if (cat === 'cable' || cat === 'gcable') return o.name + (o.k === 'led' ? ' cable' : ' cable extension'); if (cat === 'fans') return `${o.name} 120 mm fan${o.pack > 1 ? `, ${o.pack} pack` : ', single'}, ${TONE[o.tone].toLowerCase()}`; if (cat === 'm2') return o.name + ' NVMe SSD'; if (cat === 'drive') return o.name + (o.k === 'hdd' ? ' hard drive' : ' SATA SSD'); if (cat === 'psu') return o.name + ' power supply'; if (cat === 'case') return `${o.brand} ${o.line} case ${TONE[o.tone]}`; return o.name;
 }
-const shopLinks = (cat, o) => { const R = REGIONS[PRICE.region], q = encodeURIComponent(shopName(cat, o).replace(/ (processor|power supply|hard drive)$/, '')); return [['PCPartPicker', R[2] + q], ['Amazon', R[3] + q], [R[4], R[5] + q]]; };
+/* what to type in a shop's search box */
+const shopQuery = (cat, o) => encodeURIComponent(shopName(cat, o).replace(/ (processor|power supply|hard drive)$/, '').replace(/(\d+) GB \((\d) × (\d+)\)/, '$1GB $2x$3GB').replace(/(\d) (GB|TB|W|mm)\b/g, '$1$2').replace(/, single|\(\d{4}\)|[,()]/g, ' ').replace(/\s+/g, ' ').trim());
+const SHOPS = { 'Micro Center': 'https://www.microcenter.com/search/search_results.aspx?Ntt=', 'Amazon': 'https://www.amazon.com/s?k=', 'Newegg': 'https://www.newegg.com/p/pl?d=', 'B&H': 'https://www.bhphotovideo.com/c/search?q=', 'Best Buy': 'https://www.bestbuy.com/site/searchpage.jsp?st=', 'Walmart': 'https://www.walmart.com/search?q=', 'Central Computers': 'https://www.centralcomputer.com/catalogsearch/result/?q=', 'CDW': 'https://www.cdw.com/search/?key=', 'Computer Orbit': 'https://us.computerorbit.com/search?q=' };
+const EBAY = { US: 'com', UK: 'co.uk', EU: 'de', CA: 'ca', IN: 'com', AU: 'com.au' };
+const buyText = b => (b.used ? 'used on ' : 'at ') + b.shop;
+/* Where to buy a part at the price shown: the shop's own page for it if we have one, else that shop's search. Used parts go to used listings on eBay. */
+function buyAt(cat, o) {
+  const p = cat === 'gpu' ? null : priceOf(cat, o); if (!p) return null; const q = shopQuery(cat, o);
+  if (p.used && !p.live) return { shop: 'eBay', used: 1, url: `https://www.ebay.${EBAY[PRICE.region]}/sch/i.html?_nkw=${q}&LH_ItemCondition=3000` };
+  if (p.live) return { shop: p.store || 'the shop', url: p.url };
+  if (PRICE.region !== 'US') return { shop: 'Amazon', url: REGIONS[PRICE.region][3] + q };
+  const shop = p.store.replace(/, in store$/, '').replace('B&H Photo', 'B&H'), asin = p.url.match(/(?:trackpin\.co\/p|budgetbuzz\.deals\/product)\/(B0[A-Z0-9]{8})/); if (asin) return { shop, url: 'https://www.amazon.com/dp/' + asin[1] };
+  const ours = !/\.live\/|pcpartpicker\.com|pangoly\.com|techradar\.com|microcenter\.com\/brand|computerorbit\.com$/.test(p.url);
+  return ours ? { shop, url: p.url } : SHOPS[shop] ? { shop, url: SHOPS[shop] + q } : { shop: shop + ', through ' + new URL(p.url).host, url: p.url };
+}
+const shopLinks = (cat, o) => { const R = REGIONS[PRICE.region], q = shopQuery(cat, o); return [['PCPartPicker', R[2] + q], ['Amazon', R[3] + q], [R[4], R[5] + q]]; };
 async function initPrices() {
   try { if (window.claude?.use) { const s = await window.claude.use('sample'); if (s && (await s.limits()).webSearch) PRICE.sample = s; } } catch { } PRICE.ready = true; return !!PRICE.sample;
 }

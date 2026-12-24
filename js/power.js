@@ -70,10 +70,10 @@ function buildPSU(root, C) {
 }
 function smdsY(b) { const R = rng(17); for (let i = 0; i < 160; i++) b.box(R() < .6 ? M.smd : M.smdDark, .12 + R() * .14, .07, .1, -6.6 + R() * 13.2, -3.39, -6.6 + R() * 13.2, 0); for (let i = 0; i < 260; i++) b.add(M.solder, new THREE.SphereGeometry(.07, 5, 3), -6.6 + R() * 13.2, -3.59, -6.6 + R() * 13.2); }
 
-function cutWire(g, at) {
+function cutWire(g, at, sleeved) {
   const w = node(g, 'cable-wire', 'Inside one wire (enlarged)', { at, ex: [16, 6, 6], only: true, view: [.5, .4, 1] });
   const part = (k, nm, ex, make) => { const n = node(w, 'wire-' + k, nm, { ex: [ex, 0, 0], view: [.6, .4, 1] }), b = new Batch(); make(b); b.done(n); };
   part('copper', 'Copper strands', 8, b => { const at = [[0, 0]]; for (let i = 0; i < 6; i++) at.push([Math.cos(i * PI / 3) * .3, Math.sin(i * PI / 3) * .3]); for (let i = 0; i < 12; i++) at.push([Math.cos(i * PI / 6) * .58, Math.sin(i * PI / 6) * .58]); for (const [y, z] of at) { const p = [], r = Math.hypot(y, z), a = Math.atan2(z, y); for (let i = 0; i <= 14; i++) p.push([-5 + i * .92, r * Math.cos(a + i * .16), r * Math.sin(a + i * .16)]); b.tube(M.copper, p, .145, 40, 8); } });
   part('jacket', 'PVC insulation', 0, b => b.add(M.rubber, new THREE.CylinderGeometry(1, 1, 8.5, 40, 1, true), -1.2, 0, 0, 0, 0, H).ring(M.rubber, 1, .74, .1, 3.05, 0, 0, 'x', 40).ring(M.rubber, 1, .74, .1, -5.4, 0, 0, 'x', 40));
-  part('sleeve', 'Woven PET sleeve', -8, b => { const c = new THREE.CylinderGeometry(1.14, 1.14, 5.5, 40, 1, true), u = c.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 16, u.getY(i) * 13); b.add(M.sleeve, c, -2.7, 0, 0, 0, 0, H).ring(M.sleeve, 1.14, 1.02, .08, 0, 0, 0, 'x', 40).ring(M.sleeve, 1.14, 1.02, .08, -5.45, 0, 0, 'x', 40); });
+  if (sleeved) part('sleeve', 'Woven PET sleeve', -8, b => { const c = new THREE.CylinderGeometry(1.14, 1.14, 5.5, 40, 1, true), u = c.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 16, u.getY(i) * 13); b.add(M.sleeve, c, -2.7, 0, 0, 0, 0, H).ring(M.sleeve, 1.14, 1.02, .08, 0, 0, 0, 'x', 40).ring(M.sleeve, 1.14, 1.02, .08, -5.45, 0, 0, 'x', 40); });
 }

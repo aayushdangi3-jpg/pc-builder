@@ -53,7 +53,7 @@ function ioBracket(b, L, T, HH, Z, nd) {
 }
 /* ---------- cooling ---------- */
 function buildRadiator2(root, C) {
-  const n = C.cooler.n, s = C.cooler.fan, L = n * s, W = s, e = L / 2, tk = e + .9, zc = s === 14 ? 10.1 : 10;
+  const n = C.cooler.n, s = C.cooler.fan, L = n * s, W = s, e = L / 2, tk = e + .9, zc = radZ(C);
   const g = node(root, 'radiator', `${L * 10} mm radiator`, { at: [C.radX, 43.4 - C.case.drop, zc], ex: [0, 23, 0], pose: [.5, 0, 0], view: [.35, .5, 1] });
   INFO.radiator[2] = [['Fans', `${n} × ${s * 10} mm`], ['Size', `${mm(C.radL)} × ${s * 10} × 27 mm`], ['Core', 'Aluminium']];
   const part = (k, nm, ex, make) => { const q = node(g, 'radiator-' + k, nm, { ex, view: [.4, .7, 1], ...(k === 'badge' ? { info: say('radiator-badge', 'The logo and the serial label.', 'Makers print or rivet their name on the side that faces the glass.') } : {}) }), b = new Batch(); make(b, q); b.done(q); };
@@ -64,12 +64,13 @@ function buildRadiator2(root, C) {
   part('badge', 'Maker badge and labels', [0, 0, 6], (b, q) => { const col = TH.w ? '#4a4d52' : '#b9bdc3'; for (const t of [-1, 1]) decal(q, 6, 1.3, (c, w, h) => brandMark(c, C.cooler.brand, w / 2, h / 2, w * .9, h * .7, col), [0, 0, t * (W / 2 + .015)], [0, t > 0 ? 0 : PI, 0], { metal: .4 }); decal(q, 1.5, 2.2, (c, w, h) => { c.fillStyle = '#e9eaec'; c.fillRect(0, 0, w, h); txt(c, L * 10 + ' mm', w / 2, h * .14, h * .11, { f: 'Arial', c: '#16181b' }); qr(c, w * .2, h * .26, w * .6, n + s, '#16181b', '#e9eaec'); cert(c, w * .06, h * .88, h * .09, '#33363b'); }, [-tk - .96, 0, 2.6], [0, -H, 0], { solid: true }); }, );
   part('tanks', 'End tanks and ports', [0, -7.6, 0], b => { for (const t of [-1, 1]) b.box(TH.case, 1.9, 2.6, W, t * tk, 0, 0, .3).box(TH.case, .2, 2.3, W - .4, t * (e - .05), 0, 0, .03); for (const z of [8.5 - zc, 11.5 - zc]) b.cyl(M.nickel, .62, .5, tk, -1.5, z, 'y', 24).cyl(M.nickel, .45, .9, tk, -2, z, 'y', 24); b.cyl(M.nickel, .5, .12, -tk, 1.34, 0, 'y', 24).cyl(M.black, .22, .14, -tk, 1.35, 0, 'y', 6); });
 }
+const radZ = C => C.cooler.fan === 14 ? Math.min(11, C.case.Z - 7.9) : 10; // wide radiators sit toward the glass, clear of the board
 const FI = fan => fan === 12 ? 0 : fan;
 /* Where each group sits. rot points the fan's face the way 'face' says; fans in a group stack along y (dir 1) or x. */
 function fanPlaces(C) {
   const k = C.case, L = C.lay, o = {}, f = frontBank(C); if (L.side) o.side = { at: k.style === 'angle' ? [k.F - 6, sideY(k), k.Z - 6] : [sideX(k), sideY(k), .5], rot: k.style === 'angle' ? [0, PI / 4, 0] : [0, 0, 0], ex: k.style === 'angle' ? [24, 0, 24] : [24, 0, 0], dir: 1, face: 'inner' };
-  if (L.bottom) o.bottom = { at: k.type === 'dual' ? [k.F > 18 ? -1.5 : -4, k.floor + 4.35, 9.8] : [k.bf > 2 ? k.F - 21.5 : /^Vector/.test(k.line) ? -7 : -2, k.sh + 1.42, Math.min(10, k.Z - 7.2)], rot: [-H, 0, 0], ex: [0, 0, 27], dir: 0, face: 'inner' }; if (L.front) o.front = { at: [f.x + 1.25, f.y, f.z], rot: [0, H, 0], ex: [16, 0, 0], dir: 1, face: 'outer' };
-  if (C.cooler.k === 'aio') o.top = { at: [C.radX, 40.75 - k.drop, C.cooler.fan === 14 ? 10.1 : 10], rot: [H, 0, 0], ex: [0, 13, 0], dir: 0, face: 'inner' }; else if (L.top) o.top = { at: [-22.7 + L.top.n * 6.01, k.T - 2, 10], rot: [H, 0, 0], ex: [0, 16, 0], dir: 0, face: 'inner' };
+  if (L.bottom) o.bottom = { at: k.type === 'dual' ? [k.F > 18 ? -1.5 : -4, k.floor + 4.35, 9.8] : [k.bf > 2 ? k.F - 21.5 : /^Vector/.test(k.line) ? -7 : -2, k.sh + 1.42, Math.min(10, k.Z - 9.1)], rot: [-H, 0, 0], ex: [0, 0, 27], dir: 0, face: 'inner' }; if (L.front) o.front = { at: [f.x + 1.25, f.y, f.z], rot: [0, H, 0], ex: [16, 0, 0], dir: 1, face: 'outer' };
+  if (C.cooler.k === 'aio') o.top = { at: [C.radX, 40.75 - k.drop, radZ(C)], rot: [H, 0, 0], ex: [0, 13, 0], dir: 0, face: 'inner' }; else if (L.top) o.top = { at: [-22.7 + L.top.n * 6.01, k.T - 2, 10], rot: [H, 0, 0], ex: [0, 16, 0], dir: 0, face: 'inner' };
   if (L.rear) o.rear = { at: [-21.7, 32, 10.7], rot: [0, H, 0], ex: [-20, 0, 6], dir: 0, face: 'inner' }; return o;
 }
 const fanOff = (l, i) => (i - (l.n - 1) / 2) * (l.size + .02);
@@ -113,8 +114,9 @@ function buildAir(root, C) {
 
 /* ---------- drives ---------- */
 function drivePlaces(C) {
-  const k = C.case; if (k.type === 'dual') return [[8, k.floor + 10.8, -5.2, 0], [8, k.floor + 26.5, -5.2, 0]]; if (!k.sh) return [[-13, 31, -1.4, 0], [-13, 23.2, -1.4, 0]];
-  const z = k.Z - 9.6; return [[2.5, k.y0 + 2.3, z, 1], [2.5, k.y0 + 5.6, z, 1]]; // flag 1: lies flat in the power supply cover
+  const k = C.case; if (k.type === 'dual') return [[8, k.floor + 11.7, -5.2, 0], [8, k.floor + 27.5, -5.2, 0]]; if (!k.sh) { let n = 0; return C.dr.map((d, i) => d.k === 'hdd' ? [k.F - 6.2, k.floor + 3.4 + 3 * n++, k.Z - 9.6, 1] : [-13, 26 - i * 8.6, -1, 0]); } // hard disks lie on the floor below the power supply
+  if (shroudEnd(C) < 7.4) return [[9.5, 30, -3.6, 0], [9.5, 14, -3.6, 0]]; // no room beside the supply: behind the tray
+  const z = k.Z - 9.6; const x = cageX(C); return [[x, k.y0 + 2.3, z, 1], [x, k.y0 + 5.6, z, 1]]; // flag 1: lies flat in the power supply cover
 }
 function buildDrives(root, C) {
   const pl = drivePlaces(C);
@@ -143,44 +145,9 @@ function boardHoles(m) { const r = -12.2 + m.w, b = 15.25 - m.h, xs = m.f === 'I
 
 /* ---------- power supply position and cables ---------- */
 function psuPlace(C) {
-  const k = C.case, sfx = C.psu.f === 'SFX', s = sfx ? [12.5 / 15, 6.35 / 8.6, C.psu.len / 16] : [1, 1, Math.min(C.psu.len, 22) / 16], V = (x, y, z) => new THREE.Vector3(x, y, z), W = 15 * s[0], Hh = 8.6 * s[1], D = 16 * s[2]; let m, at, out;
-  if (k.type === 'dual') { m = [V(0, -1, 0), V(0, 0, -1), V(1, 0, 0)]; at = [-22.9 + D / 2, k.floor + 3.4 + W / 2, -5.4]; out = { p: [at[0] + D / 2 + .5, at[1], -5], d: [1, 0, 0], s: [0, 1, 0] }; }
-  else if (k.sh) { m = [V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)]; at = [-22.9 + D / 2, k.y0 + .35 + Hh / 2, k.Z - .9 - W / 2]; out = { p: [at[0] + D / 2 + .5, at[1], at[2]], d: [1, 0, 0], s: [0, 0, 1] }; }
-  else { m = [V(0, -1, 0), V(1, 0, 0), V(0, 0, 1)]; at = [k.F - .55 - Hh / 2, 38 - W / 2, .3 + D / 2]; if (!k.psu.includes(C.psu.f)) at[0] = k.F + 2.2 - Hh / 2; out = { p: [at[0], at[1], at[2] + D / 2 + .5], d: [0, 0, 1], s: [0, 1, 0] }; }
-  return { quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...m)), at, scale: s, out, flip: k.type !== 'dual' && !!k.sh, ex: k.type === 'dual' ? [-6, 0, -42] : k.sh ? [-8, -2, 30] : [20, 4, 12] };
-}
-function buildCables2(root, C) {
-  const k = C.case, itx = !k.sh && k.type !== 'dual', o = psuPlace(C).out, g = node(root, 'cables', 'Sleeved power cables', { ex: k.type === 'dual' ? [0, 0, -16] : [4, 0, 10], view: [.7, .3, 1] });
-  const run = (id, nm, ex, info, make) => { const n = node(g, id, nm, { ex, view: [.8, .3, 1], info }), b = new Batch(); make(b); b.done(n); };
-  const P = (a, b, c, s) => [o.p[0] + o.d[0] * a + o.s[0] * b, o.p[1] + o.d[1] * a + o.s[1] * b, o.p[2] + o.d[2] * a + o.s[2] * b, ...(s || o.s)], x24 = MB[0] - 12.2 + C.mobo.w - .9, zc = k.type === 'dual' ? -4.4 : -1.35, gb = k.type === 'dual' ? 13 : 15.8;
-  const plug = (b, off, w) => { const p = P(-.05, off); b.box(M.plastic, o.d[0] ? 1.1 : o.s[0] ? w : 1.1, o.s[1] ? w : 1.1, o.d[2] ? 1.1 : o.s[2] ? w : 1.1, p[0], p[1], p[2], .06); };
-  run('cable-24', '24-pin ATX cable', [5, 0, 6], 'cable-24', b => {
-    b.box(M.plastic, 1.05, 5.3, 1.3, x24, 28.2, 2.4, .06);
-    const a = [[x24, 28.2, 2.9, 0, 1, 0], [x24, 28.2, 4, 0, 1, 0]], off = k.type === 'dual' ? 3 : itx ? 2 : -3;
-    if (itx) a.push([x24 + 1.6, 28.2, 5.6, 0, 1, 0], [x24 + 5.2, 28.6, 9.4, 0, 1, 0], P(2.4, off), P(.2, off));
-    else { a.push([x24 + 1.7, 28.2, 5.1, 0, 1, 0], [Math.max(4.6, x24 + 2.6), 28.2, 3.4, 0, 1, 0], [4.9, 28.2, 0, 0, 1, 0], [4.4, 27, zc * .75, .5, 1, 0], [3.4, 23, zc, 1, .3, 0]); if (k.type === 'dual') a.push([1.6, 18.6, zc, 1, .4, 0], P(5, off + .4), P(.3, off)); else a.push([1, 17, zc, 1, 0, 0], [-1, k.sh - 1, zc + .3, 1, 0, 0], [-1.5, k.y0 + 5.5, .8, 1, .2, .3], P(3, off), P(.3, off)); }
-    ribbon(b, M.sleeve, a, 12, 2, itx ? .25 : .42, itx ? .115 : .185, { seg: 96, combs: [.1, .25] }); plug(b, off, 4.6);
-  });
-  run('cable-eps', C.mobo.eps > 1 ? 'CPU 8-pin (EPS) cables' : 'CPU 8-pin (EPS) cable', [-5, 5, 4], 'cable-eps', b => {
-    [-17.9, -15.6].slice(0, C.mobo.eps).forEach((x, i) => { const off = k.type === 'dual' ? -2.2 - i * 2.3 : itx ? -2.2 : 1.6 + i * 2.4; b.box(M.plastic, 1.85, 1.05, 1.2, x, 37.6, 2.4, .06);
-      const a = [[x, 37.6, 2.9, 1, 0, 0], [x, 37.8, 3.7, 1, 0, 0], [x, 39.2, 3.5, 1, 0, 0], [x, 40.3, 1.4, 1, 0, 0], [x + .3, 40.1, zc * .8, 1, 0, 0], [x + 1.6, 37, zc, 1, .1, 0]];
-      if (k.type === 'dual') a.push([-8 + i * 2, 27, -3.4, 1, .6, 0], [-3 + i * 2, 18, -5.5, 1, .2, 0], P(3.6, off + 1.6, 0, [1, .6, 0]), P(.3, off)); else if (itx) a.push([-6, 33, zc, .4, 1, 0], [-1, 27, zc, .5, 1, 0], [-.5, 24.5, 4, 1, .2, 0], [1, 25.4, 12, 1, .4, 0], P(2, off), P(.2, off)); else a.push([-9, 26, zc, 1, .4, 0], [-5 + i * 2, k.sh + 1, zc, 1, 0, 0], [-3.6 + i, k.y0 + 6, .6, 1, 0, .3], P(3, off), P(.3, off));
-      ribbon(b, M.sleeve, a, 4, 2, .42, .185, { seg: 100, combs: [.09], seed: i + 5 }); plug(b, off, 1.9); });
-  });
-  const w = C.pwr || [0, 6.9, -.8], gp = [C.gx0 + C.L / 2 + w[0], C.gy - w[2], C.gz + w[1]], twelve = C.plug === '12v', sets = plugs(C.plug);
-  if (sets) say('cable-gpu', 'Power for the graphics card.', twelve ? 'One cable carries everything. Push it in until it clicks, and avoid a sharp bend right at the plug.' : `This card uses ${plugText(C.plug)}.`, [['Type', plugText(C.plug)], ['Card draws', 'About ' + C.gpu.tdp + ' W']]);
-  if (sets) run('cable-gpu', twelve ? '12V-2x6 graphics cable' : 'Graphics card power cable', [6, -5, 14], 'cable-gpu', b => {
-    for (let i = 0; i < sets; i++) {
-      const x = gp[0] + i * 2.1, y = gp[1], z = gp[2], c = twelve ? 6 : i >= C.plug % 10 ? 3 : 4, pt = twelve ? .31 : .42, r = twelve ? .14 : .185, off = k.type === 'dual' ? -.2 : itx ? -.2 - i : 5 + i * .5, zo = Math.max(z + .9, Math.min(z + 1.1, k.Z - .5)), low = 22.7 - C.T - 1.6;
-      b.box(M.plastic, twelve ? 2 : 1.85, twelve ? .85 : 1.05, 1.1, x, y, z + .35, .06); const a = [[x, y, z + .8, 1, 0, 0], [x + .1, y - .4, zo + .2, 1, 0, 0], [x + .5, y - 1.8, zo + .1, 1, 0, 0]];
-      if (itx) a.splice(2, 1, [x + .6, y + 1.6, zo, 1, 0, 0], [Math.max(x + 1, 1), 25.5, zo - .4, 1, .3, 0], P(1.7, off), P(.2, off));
-      else if (k.type === 'dual') a.push([x + 2, Math.max(8, low), z, 1, .2, 0], [Math.max(x + 4, -1.5), Math.max(9, low - 1), z * .7, .6, .8, .2], [3.8, 13, 5, .2, 1, 0], [4.9, 13, 0, 0, 1, 0], [3, 12.6, -2.4, 0, 1, 0], [-2, 12, -3.4, 0, 1, 0], P(.3, off)); else a.push([x + .8, Math.max(k.sh + 1.5, low), z - .4, 1, 0, 0], [-3.4 + i * .3, k.sh + .1, k.Z - 3.3, 1, 0, 0], [-3.2, k.y0 + 6, k.Z - 3.6, 1, 0, .4], P(2.4, off), P(.3, off));
-      ribbon(b, M.sleeve, a, c, 2, pt, r, { seg: 90, combs: [.17], seed: 9 + i }); if (!i) plug(b, off, 2.2);
-    }
-  });
-  if (C.dr.length) run('cable-sata', 'SATA data cables', [8, 0, 2], say('cable-sata', 'Thin data cables for the drives.', 'Each links one drive to the motherboard. The drive also takes a power plug from the supply.', [['Speed', '6 Gb/s']]), b => {
-    const pl = drivePlaces(C); C.dr.forEach((d, i) => { const [x, y, z, flat] = pl[i], hdd = d.k === 'hdd', e = [MB[0] - 12.2 + C.mobo.w, itx ? 24 : 38.5 - Math.min(C.mobo.h, 24) + 4.2 - i * 1.2, 1.4], s = flat ? hdd ? [x - 1.6, y - 1, z + 7.6] : [x - 5.2, y, z] : hdd ? [x - 1.6, y - 7.6, z - 1] : [x - 5.2, y, z];
-      b.tube(M.red, itx ? [s, [s[0] - .6, s[1] + 1, s[2]], [-7, 23 + i, -1.4], [-4.6, 23.4, -.4], [-4.6, 23.6, 1], e] : [s, flat ? hdd ? [s[0], s[1], s[2] + .9] : [s[0] - .7, s[1], s[2]] : [s[0] - .4, s[1] - .8, s[2]], [3, flat ? k.y0 + 6 : 13, flat ? 1 : -2.6], [4.9 - i * .4, gb, flat ? -1.3 : -.8], [4.9 - i * .4, gb + .5, 1], [e[0] + 1.4, e[1], 1.6], e], .2, 60, 8); b.box(M.plastic, .9, .5, .5, ...e, .04); });
-  });
-  cutWire(g, itx ? [-6, 34, 8] : [4, 30, 8]);
+  const k = C.case, sfx = C.psu.f === 'SFX', s = sfx ? [12.5 / 15, 6.35 / 8.6, C.psu.len / 16] : [1, 1, Math.min(C.psu.len, 22) / 16], V = (x, y, z) => new THREE.Vector3(x, y, z), W = 15 * s[0], Hh = 8.6 * s[1], D = 16 * s[2]; let m, at;
+  if (k.type === 'dual') { m = [V(0, -1, 0), V(0, 0, -1), V(1, 0, 0)]; at = [-22.9 + D / 2, k.floor + 3.4 + W / 2, -5.4]; }
+  else if (k.sh) { m = [V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)]; at = [-22.9 + D / 2, k.y0 + .35 + Hh / 2, k.Z - .9 - W / 2]; }
+  else { m = [V(0, 0, 1), V(-1, 0, 0), V(0, -1, 0)]; at = [k.F - .55 - Hh / 2, 38 - D / 2, k.Z - 1.6 - W / 2]; if (!k.psu.includes(C.psu.f)) at[0] = k.F + 2.2 - Hh / 2; }
+  return { quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...m)), at, scale: s, flip: k.type !== 'dual' && !!k.sh, ex: k.type === 'dual' ? [-6, 0, -42] : k.sh ? [-8, -2, 30] : [20, 4, 12] };
 }

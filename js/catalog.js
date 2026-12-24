@@ -41,7 +41,7 @@ for (const [name, sock, pc, ec, th, base, boost, l3, l2, tdp, arch0] of DB.cpuOl
 /* Known price of a part, or null. used: typical price of a second-hand one; otherwise a named shop on a named day. */
 const DAY0 = Date.UTC(2026, 0, 1), USED = { gpu: ['GPU Sold', 'https://gpusold.com/prices', Date.UTC(2026, 11, 23)], cpu: ['GetPCParts', 'https://www.getpcparts.com/market-prices/cpu-processors', Date.UTC(2026, 11, 19)], mobo: ['GetPCParts', 'https://www.getpcparts.com/market-prices/motherboards', Date.UTC(2026, 11, 19)], ram: ['GetPCParts', 'https://www.getpcparts.com/market-prices/ram-memory', Date.UTC(2026, 11, 19)], m2: ['GetPCParts', 'https://www.getpcparts.com/market-prices/nvme-ssd', Date.UTC(2026, 11, 19)] };
 function known(cat, o) {
-  if (cat === 'fans') return o.price ? { p: o.price, store: o.store, url: 'https://' + o.url, t: DAY0 + o.day * 864e5, rank: o.rank } : null;
+  if (cat === 'fans' || cat === 'cable' || cat === 'gcable') return o.price ? { p: o.price, store: o.store, url: 'https://' + o.url, t: DAY0 + o.day * 864e5, rank: o.rank } : null;
   const x = cat === 'cpu' ? PL.c[o.name] : PL.x[o.id]; if (x) return { p: x[0], store: PL.shops[x[1]], url: 'https://' + x[2], t: DAY0 + x[3] * 864e5, rank: x[4] };
   const k = { design: ['gpu', o.gpu], cpu: ['cpu', o.name], mobo: ['mobo', o.chipset + (o.f || '')[0]?.toUpperCase()], ram: ['ram', o.ddr + '-' + o.n * o.gb], m2: ['m2', Math.round(o.tb * 1000)] }[cat]; if (cat === 'mobo') k[1] = o.chipset + { ATX: 'A', mATX: 'M', ITX: 'I' }[o.f]; if (!k || cat === 'm2' && o.gen !== 3 || cat === 'mobo' && /^[BXZ]8[0-9]0/.test(o.chipset) || cat === 'ram' && o.ddr > 4) return null;
   const p = PL.u[k[0]][k[1]]; return p ? { p, used: true, store: USED[k[0]][0], url: USED[k[0]][1], t: USED[k[0]][2] } : null;
@@ -206,10 +206,21 @@ const cap = g => g >= 1000 ? (Math.round(g / 100) / 10 % 1 > .1 ? Math.round(g /
 CAT.m2 = byId([none, ...DB.m2.map(([id, brand, line, gb, gen, mpn]) => ({ id, brand, line, name: `${brand} ${line} ${cap(gb)}`, tb: gb / 1000, cap: cap(gb), gen, sp: gen === 5 ? 14 : gen === 4 ? 7 : 3.5, old: gen < 4, mpn })).filter(o => known('m2', o))]);
 CAT.drive = byId([none, ...[['ssd', DB.sata], ['hdd', DB.hdd]].flatMap(([k, l]) => l.map(([id, brand, line, gb, , mpn]) => ({ id, brand, line, name: `${brand} ${line} ${cap(gb)}`, tb: gb / 1000, cap: cap(gb), k, mpn })))]);
 
-const SLOTS = [['cpu', 'Processor', 'cpu'], ['mobo', 'Motherboard', 'mobo'], ['gpu', 'Graphics chip', 'gpu'], ['design', 'Graphics card', 'design'], ['ram', 'Memory', 'ram'], ['cooler', 'CPU cooler', 'cooler'], ['case', 'Case', 'case'], ['fans', 'Case fans', 'fans'], ['psu', 'Power supply', 'psu'], ['m2a', 'M.2 slot 1', 'm2'], ['m2b', 'M.2 slot 2', 'm2'], ['m2c', 'M.2 slot 3', 'm2'], ['d1', 'Drive bay 1', 'drive'], ['d2', 'Drive bay 2', 'drive']];
+/* Cable extensions. 'stock' = what comes with the power supply. k: sleeve or led; c: wire colours; len: cm before the supply's own cable takes over;
+   g: what the kit has for the card, 2 = two 8-pin cables, '12v' = one 12V-2x6. plug: the card socket a light-up card cable is made for. n: light guides */
+const CMC = ['usstore.cablemod.com/product/cablemod-classic-modmesh-cable-extension-kit-88-series/', 29.9], CMP = ['usstore.cablemod.com/product/cablemod-pro-modflex-sleeved-12v-2x6-12vhpwr-stealthsense-cable-extension-kit/', 49.9], CNAME = { k: 'Black', w: 'White', kw: 'Black and white', kr: 'Black and red', kb: 'Black and blue', kg: 'Black and green', ks: 'Black and silver' };
+CAT.cable = byId([{ id: 'stock', brand: '', line: '', name: 'Cables from the power supply' },
+  ...[['cmc', 'Classic ModMesh', CMC, 2, 'k w kw kr kb kg'], ['cmp', 'Pro ModFlex 12V-2x6', CMP, '12v', 'k w kw kr ks']].flatMap(([p, n, [url, price], g, l], a) => l.split(' ').map((c, i) => ({ id: `${p}-${c}`, brand: 'CableMod', line: `${n} kit, ${CNAME[c].toLowerCase()}`, name: `CableMod ${n} kit, ${CNAME[c].toLowerCase()}`, k: 'sleeve', c: c.split(''), g, len: 30, price, store: 'CableMod', url, day: 358, rank: 1 + i * 2 + a }))),
+  { id: 'str-24', brand: 'Lian Li', line: 'Strimer Plus V2 24-pin', name: 'Lian Li Strimer Plus V2 24-pin', mpn: 'PW24-PV2', k: 'led', n: 12, len: 22, price: 58, store: 'Walmart', url: 'business.walmart.com/ip/LIAN-LI-STRIMER-PLUS-V2-24-Pin-Addressable-RGB-Power-Extension-Cable-Strimer-L-connect-3-0-Controller-Included-Strimer-Plus-V2-24-Pin/247291241', day: 358, rank: 0 }]);
+CAT.gcable = byId([{ id: 'stock', brand: '', line: '', name: 'Same as the main cables' },
+  { id: 'str-16', brand: 'Lian Li', line: 'Strimer Wireless 12V-2x6 Wide', name: 'Lian Li Strimer Wireless 12V-2x6 Wide', mpn: 'PW16-121W', k: 'led', plug: '12v', n: 12, len: 34, price: 126.23, store: 'Amazon', url: 'trackpin.co/p/B0DRLD3KV2', day: 358, rank: 0 },
+  { id: 'str-8', brand: 'Lian Li', line: 'Strimer Plus V2 dual 8-pin', name: 'Lian Li Strimer Plus V2 dual 8-pin', mpn: 'PW8-PV2', k: 'led', plug: 2, n: 8, len: 30, price: 49.99, store: 'Newegg', url: 'www.newegg.com/p/pl?d=lian+li+strimer+plus+v2+8+pin+pw8-pv2', day: 358, rank: 1 },
+  { id: 'str-88', brand: 'Lian Li', line: 'Strimer Plus V2 triple 8-pin', name: 'Lian Li Strimer Plus V2 triple 8-pin', mpn: 'PW12-PV2', k: 'led', plug: 3, n: 12, len: 30, price: 77.54, store: 'Aztek Computers', url: 'www.aztekcomputers.com/pw12-pv2-lian-li-strimer-plus-v2-power-cable-3-x-8-pin-lianli/p', day: 358, rank: 2 }]);
+
+const SLOTS = [['cpu', 'Processor', 'cpu'], ['mobo', 'Motherboard', 'mobo'], ['gpu', 'Graphics chip', 'gpu'], ['design', 'Graphics card', 'design'], ['ram', 'Memory', 'ram'], ['cooler', 'CPU cooler', 'cooler'], ['case', 'Case', 'case'], ['fans', 'Case fans', 'fans'], ['psu', 'Power supply', 'psu'], ['w24', 'Power cables', 'cable'], ['wg', 'Graphics card cable', 'gcable'], ['m2a', 'M.2 slot 1', 'm2'], ['m2b', 'M.2 slot 2', 'm2'], ['m2c', 'M.2 slot 3', 'm2'], ['d1', 'Drive bay 1', 'drive'], ['d2', 'Drive bay 2', 'drive']];
 /* first product whose name matches, so presets survive a data refresh */
 const find = (cat, re, ok = () => true) => { const l = Object.values(CAT[cat]), o = l.find(x => re.test(x.name) && ok(x)) || l.find(ok) || l.find(x => re.test(x.name)) || l[l.length - 1]; return o.id; };
-const S2 = (o) => ({ m2b: 'none', m2c: 'none', d1: 'none', d2: 'none', fans: 'stock', fpos: 'all', fx: null, fd: null, ...o });
+const S2 = (o) => ({ m2b: 'none', m2c: 'none', d1: 'none', d2: 'none', w24: 'stock', wg: 'stock', fans: 'stock', fpos: 'all', fx: null, fd: null, ...o });
 const PRESETS = {
   'High end': S2({ cpu: '9800x3d', mobo: find('mobo', /ASUS ROG STRIX X870E-E/), gpu: '5090', design: find('design', /Founders/, x => x.gpu === '5090'), ram: find('ram', /Trident Z5 Neo RGB 32/, x => x.ddr === 5 && x.n === 2 && x.gb === 16), cooler: find('cooler', /NZXT Kraken Elite 360 RGB/, x => x.n === 3 && !x.white && x.tone === ''), case: find('case', /O11 Dynamic EVO XL, Black/), psu: find('psu', /Corsair RM1000x/, x => x.w === 1000 && !/SHIFT/.test(x.name)), m2a: find('m2', /Samsung 9100 Pro.* 2 TB/i, x => x.gen === 5), fans: 'f-slinf', fx: { side: ['f-slinfr', 'f-slinfr', 'f-slinfr'], bottom: ['f-slinfr', 'f-slinfr', 'f-slinfr'], rear: ['f-slinf'] } }),
   'All white': S2({ fans: 'f-duow', cpu: '285k', mobo: find('mobo', /Z890/, x => x.sock !== 'AM5' && x.f === 'ATX' && x.white && x.dimm.length === 4 && x.m2[0] === 5), gpu: '9070xt', design: find('design', /Steel Legend/, x => x.gpu === '9070xt' && x.tone === 'w'), ram: find('ram', /Vengeance RGB 32 .*6000/, x => x.white && x.n === 2 && x.ddr === 5), cooler: find('cooler', /Kraken Elite 360/, x => x.n === 3 && x.tone === 'w'), case: find('case', /H9 Flow.*White/), psu: find('psu', /850/, x => x.w === 850 && x.tone === 'w' && x.f === 'ATX'), m2a: find('m2', /SN850X.* 2 TB/i, x => x.gen === 4) }),
@@ -230,6 +241,7 @@ function boardGap(c, m) {
 function lockReason(slot, id, b) {
   const board = CAT.mobo[b.mobo], o = CAT[SLOTS.find(s => s[0] === slot)[2]][id], cs = CAT.case[b.case];
   if (slot === 'mobo' && o.sock !== CAT.cpu[b.cpu].sock) return `needs a processor for socket ${sockName(o.sock)}`; if (slot === 'mobo') { const w = boardGap(CAT.cpu[b.cpu], o); if (w) return w; }
+  if (slot === 'wg' && o.plug) { const p = CAT.design[b.design].plug; if (p !== o.plug) return p ? `your card takes ${plugText(p)}` : 'your card has no power plug'; }
   if (slot === 'design' && o.gpu !== b.gpu) return 'not made for this chip';
   if (slot === 'cooler' && !o.fits.has(CAT.cpu[b.cpu].sock)) return `no mount for socket ${sockName(CAT.cpu[b.cpu].sock)}`;
   if (slot === 'ram') { if (o.ddr !== board.ddr) return `board takes DDR${board.ddr} only`; if (o.n > board.dimm.length) return `board has ${board.dimm.length} slots`; if (o.n * o.gb > board.max) return `board takes ${board.max} GB at most`; }
@@ -243,6 +255,7 @@ function settle(b) {
   if (CAT.mobo[b.mobo].sock !== cpu.sock || boardGap(cpu, CAT.mobo[b.mobo])) { const o = CAT.mobo[b.mobo], m0 = o.sock === cpu.sock, c = Object.values(CAT.mobo).filter(m => m.sock === cpu.sock && !boardGap(cpu, m)), rank = m => (m.f === o.f) * 8 + (m.white === o.white) * 4 + (m.brand === o.brand) * 2 + (m.label === o.label) + (m.ddr === CAT.ram[b.ram].ddr) * 3 + /^[XZ]/.test(m.chipset) * .5 + (m.dimm.length > 2) + (m.m2.length > 1), n = c.reduce((a, m) => rank(m) > rank(a) ? m : a); set('mobo', n.id, `Motherboard changed to ${n.name}: ${cpu.name} needs a board with socket ${sockName(cpu.sock)}${m0 ? ' and a newer chipset' : ''}.`); }
   if (!CAT.cooler[b.cooler].fits.has(cpu.sock)) { const o = CAT.cooler[b.cooler], n = Object.values(CAT.cooler).filter(x => x.fits.has(cpu.sock)).reduce((a, x) => { const r = q => (q.k === o.k) * 4 + (q.n === o.n) * 2 + (q.tone === o.tone) + (q.brand === o.brand); return r(x) > r(a) ? x : a; }); set('cooler', n.id, `Cooler changed to ${n.name}, which has a mount for this socket.`); }
   const card = CAT.design[b.design]; if (card.gpu !== b.gpu) { const line = s => s.toLowerCase().split(' ').slice(0, 2).join(' '), rank = x => (x.brand === card.brand) * 4 + (line(x.line) === line(card.line)) * 3 + (x.tone === card.tone) + (x.nf === card.nf), n = Object.values(CAT.design).filter(x => x.gpu === b.gpu).reduce((a, x) => rank(x) > rank(a) ? x : a); set('design', n.id, `Graphics card changed to ${n.name}.`); }
+  if (b.wg && b.wg !== 'stock' && lockReason('wg', b.wg, b)) set('wg', 'stock', `Light-up card cable removed: this card takes ${plugText(CAT.design[b.design].plug).toLowerCase()}.`);
   if (lockReason('ram', b.ram, b)) { const d = CAT.mobo[b.mobo].ddr, o = CAT.ram[b.ram], gb = d === 5 ? 16 : 8, id = find('ram', d === 5 ? /Corsair Vengeance/i : /Vengeance LPX|Corsair Vengeance/i, x => x.ddr === d && x.n === 2 && x.gb === (d === 4 && o.gb >= 16 ? 16 : gb) && x.rgb === (d === 3 ? 0 : o.rgb) && x.sp === { 5: 6000, 4: 3200, 3: 1600 }[d]); set('ram', id, `Memory changed to ${CAT.ram[id].name} to suit the board.`); }
   for (const s of ['m2a', 'm2b', 'm2c']) if (b[s] !== 'none' && lockReason(s, b[s], b)) set(s, 'none', 'An M.2 drive was removed: this board has fewer slots.');
   for (const s of ['d2', 'd1']) if (b[s] !== 'none' && lockReason(s, b[s], b)) set(s, 'none', `${CAT.drive[b[s]].name} removed: no free bay or port for it.`);
@@ -251,7 +264,7 @@ function settle(b) {
 }
 function context(b) {
   const C = { b }; for (const k of ['cpu', 'mobo', 'gpu', 'ram', 'cooler', 'case', 'psu', 'design']) C[k] = CAT[k][b[k]];
-  ({ L: C.L, H: C.H, T: C.T, nf: C.nf } = C.design); C.m2 = [b.m2a, b.m2b, b.m2c].map(i => CAT.m2[i]); C.fans = CAT.fans[b.fans] || CAT.fans.stock; C.fpos = b.fpos || 'all'; C.dr = [b.d1, b.d2].map(i => CAT.drive[i]).filter(x => x.tb);
+  ({ L: C.L, H: C.H, T: C.T, nf: C.nf } = C.design); C.m2 = [b.m2a, b.m2b, b.m2c].map(i => CAT.m2[i]); C.fans = CAT.fans[b.fans] || CAT.fans.stock; C.fpos = b.fpos || 'all'; C.w24 = CAT.cable[b.w24] || CAT.cable.stock; C.wg = CAT.gcable[b.wg] || CAT.gcable.stock; C.dr = [b.d1, b.d2].map(i => CAT.drive[i]).filter(x => x.tb);
   C.gz = 1.95 + C.H / 2; C.gy = 22.7 - C.T / 2; C.gx0 = -22.4;
   C.radL = C.cooler.k === 'aio' ? C.cooler.n * C.cooler.fan + 3.7 : 0; C.radX = Math.max(-22.7, Math.min(-20.85, C.case.F - .7 - C.radL)) + C.radL / 2;
   C.plug = C.design.plug; C.load = C.cpu.ppt + C.gpu.tdp + 60 + C.dr.length * 8; fanLayout(C); return C;
@@ -315,7 +328,7 @@ function checks(C) {
 /* ---------- picking from nothing: d holds only the slots chosen so far ---------- */
 const most = (cat, f) => Object.values(CAT[cat]).reduce((a, x) => f(x) > f(a) ? x : a).id;
 const EMPTY = { m2a: 'none', ...S2({}) }, FILL = { ...PRESETS['High end'], ...EMPTY, cooler: find('cooler', /Peerless Assassin/), mobo: most('mobo', m => Math.min(m.m2.length, m.m2y.length, 3) * 10 + m.sata), case: most('case', c => Math.min(c.b35, 2) + Math.min(c.b25, 2)) };
-const MUST = ['cpu', 'cooler', 'mobo', 'ram', 'gpu', 'design', 'case', 'psu'], RELY = { mobo: ['cpu'], design: ['gpu'], cooler: ['cpu'], ram: ['mobo'] }, _bf = {};
+const MUST = ['cpu', 'cooler', 'mobo', 'ram', 'gpu', 'design', 'case', 'psu'], RELY = { mobo: ['cpu'], design: ['gpu'], cooler: ['cpu'], ram: ['mobo'], wg: ['design'] }, _bf = {};
 /* is there any board that takes every part chosen so far? */
 function boardFor(d) {
   const c = CAT.cpu[d.cpu], w = CAT.cooler[d.cooler], r = CAT.ram[d.ram], m2 = ['m2a', 'm2b', 'm2c'].reduce((a, k, i) => d[k] && d[k] !== 'none' ? i + 1 : a, 0), dr = ['d1', 'd2'].filter(k => d[k] && d[k] !== 'none').length;
@@ -326,9 +339,9 @@ function draftLock(slot, id, d) {
   if (slot === 'gpu') { d = { ...d }; delete d.design; } // a new chip always means picking its card again
   const t = { ...d, [slot]: id }, b = { ...FILL, ...t }, rel = s => (RELY[s] || []).every(x => t[x]), nm = s => SLOTS.find(x => x[0] === s)[1].replace('CPU c', 'c').replace(/^M\.2 slot/, 'M.2 drive').replace('Drive bay', 'SATA drive').replace(/^[A-Z](?!\.2|ATA)/, x => x.toLowerCase());
   if (rel(slot)) { const w = lockReason(slot, id, b); if (w) return w; }
-  for (const [s] of SLOTS) if (s !== slot && t[s] && s !== 'fans' && rel(s)) { const w = lockReason(s, t[s], b); if (w) return `does not work with your ${nm(s)} (${w})`; }
+  for (const [s] of SLOTS) if (s !== slot && t[s] && s !== 'fans' && t[s] !== 'stock' && rel(s)) { const w = lockReason(s, t[s], b); if (w) return `does not work with your ${nm(s)} (${w})`; }
   if (t.cooler && t.mobo && !t.cpu && !CAT.cooler[t.cooler].fits.has(CAT.mobo[t.mobo].sock)) return `the cooler has no mount for socket ${sockName(CAT.mobo[t.mobo].sock)}`;
-  if (!t.mobo && slot !== 'gpu' && slot !== 'design' && slot !== 'case' && slot !== 'psu' && slot !== 'fans' && !boardFor(t)) return 'no motherboard here takes this together with your other parts';
+  if (!t.mobo && slot !== 'gpu' && slot !== 'design' && slot !== 'case' && slot !== 'psu' && slot !== 'w24' && slot !== 'wg' && slot !== 'fans' && !boardFor(t)) return 'no motherboard here takes this together with your other parts';
   return '';
 }
 const draftChecks = d => checks(context({ ...FILL, ...d })).filter(x => x.need.every(k => d[k]));

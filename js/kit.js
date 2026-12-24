@@ -124,28 +124,29 @@ function proto(key, make) { return (cache[key] || (cache[key] = make())).clone()
 
 /* A flat run of separate wires that follows a path. path rows: x,y,z, then the direction across the run. */
 function ribbon(b, mat, path, cols, rows, pitch, r, o = {}) {
-  const { seg = 64, rad = 7, combs = [], comb = M.plastic, seed = 3 } = o, R = rng(seed), V = THREE.Vector3;
-  const cp = new THREE.CatmullRomCurve3(path.map(p => new V(p[0], p[1], p[2])), false, 'centripetal'), cs = path.map(p => new V(p[3], p[4], p[5]).normalize());
-  const F = []; let len = 0, last = null;
-  for (let i = 0; i <= seg; i++) {
+  let { seg = 64, rad = 7, combs = [], comb = M.plastic, seed = 3, frames, oval, wob } = o; const R = rng(seed), V = THREE.Vector3; if (frames) { seg = frames.length - 1; const l0 = frames[0].len; frames = frames.map(f => ({ ...f, len: f.len - l0 })); }
+  const cp = !frames && new THREE.CatmullRomCurve3(path.map(p => new V(p[0], p[1], p[2])), false, 'centripetal'), cs = !frames && path.map(p => new V(p[3], p[4], p[5]).normalize());
+  const F = frames || []; let len = 0, last = null;
+  if (!frames) for (let i = 0; i <= seg; i++) {
     const t = i / seg, p = cp.getPoint(t), tan = cp.getTangent(t), q = Math.min(t * (path.length - 1), path.length - 1.0001), k = Math.floor(q), f = q - k, sf = f * f * (3 - 2 * f);
     const side = cs[k].clone().lerp(cs[k + 1], sf); side.addScaledVector(tan, -side.dot(tan)).normalize();
     if (last) len += p.distanceTo(last); last = p;
     F.push({ p, side, up: tan.clone().cross(side), tan, len });
   }
+  if (PC.trace) PC.trace.push({ name: PC.cab, g: PC.grp, r, cols, rows, pitch, F });
   for (let c = 0; c < cols; c++) for (let w = 0; w < rows; w++) {
-    const pos = [], nor = [], uv = [], idx = [], ph = R() * 6, am = pitch * .1;
+    const pos = [], nor = [], uv = [], idx = [], ph = R() * 6, am = frames && !wob ? 0 : pitch * .1, mt = typeof mat === 'function' ? mat(c, w) : mat;
     F.forEach((f, i) => {
-      const e = Math.sin(i / seg * PI), a = (c - (cols - 1) / 2) * pitch + Math.sin(i * .5 + ph) * am * e, d = (w - (rows - 1) / 2) * pitch * 1.05 + Math.cos(i * .4 + ph) * am * e;
+      const u = frames ? f.len * 1.1 : i, e = Math.sin(frames ? f.len / F[seg].len * PI : i / seg * PI), a = (c - (cols - 1) / 2) * pitch + Math.sin(u * .5 + ph) * am * e, d = (w - (rows - 1) / 2) * pitch * 1.05 + Math.cos(u * .4 + ph) * am * e;
       const o = f.p.clone().addScaledVector(f.side, a).addScaledVector(f.up, d);
       for (let j = 0; j <= rad; j++) {
-        const th = j / rad * PI * 2, n = f.side.clone().multiplyScalar(Math.cos(th)).addScaledVector(f.up, Math.sin(th));
+        const th = j / rad * PI * 2, n = f.side.clone().multiplyScalar(Math.cos(th)).addScaledVector(f.up, Math.sin(th)); if (oval) { const x = Math.cos(th), y = Math.sin(th), q = f.side.clone().multiplyScalar(Math.sign(x) * Math.abs(x) ** .5 * oval[0]).addScaledVector(f.up, Math.sign(y) * Math.abs(y) ** .5 * oval[1]); pos.push(o.x + q.x, o.y + q.y, o.z + q.z); nor.push(n.x, n.y, n.z); uv.push(j / rad * 14, f.len * 4); if (i < seg && j < rad) { const q = i * (rad + 1) + j; idx.push(q, q + 1, q + rad + 1, q + 1, q + rad + 2, q + rad + 1); } continue; }
         pos.push(o.x + n.x * r, o.y + n.y * r, o.z + n.z * r); nor.push(n.x, n.y, n.z); uv.push(j / rad * 3, f.len * 4);
         if (i < seg && j < rad) { const q = i * (rad + 1) + j; idx.push(q, q + 1, q + rad + 1, q + 1, q + rad + 2, q + rad + 1); }
       }
     });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    b.add(mat, g);
+    b.add(mt, g);
   }
   for (const t of combs) {
     const f = F[Math.round(t * seg)], m = new THREE.Matrix4().makeBasis(f.side, f.up, f.tan).setPosition(f.p);

@@ -9,13 +9,15 @@ function buildBoard(root, C) {
   const smd = (b, x0, y0, x1, y1, z, n, s, a) => { y0 = Math.max(y0 + (y0 < -8 ? dy : 0), yb + .3); y1 = y1 < -8 ? y1 + dy : y1; x1 = Math.min(x1, xr - .3); if (x1 > x0 + .5 && y1 > y0 + .5) smds(b, x0, y0, x1, y1, z, n, s, a); };
   const g = node(root, 'mobo', m.name, { at: MB, ex: [0, 0, 11], view: [.35, .2, 1], xview: [.9, .35, .9] });
   const part = (k, nm, z, make, o = {}) => { const n = node(g, 'mobo-' + k, nm, { ex: [0, 0, z], view: [.45, .4, 1], ...o }), b = new Batch(); make(b, n); b.done(n); return n; };
-  const Z = .08;
+  const Z = .08, lm = lineMark(m.brand, m.line), beast = dragonLine(m.brand, m.line), LIT = /ROG|AORUS|CARBON|EDGE|TAICHI|PHANTOM|NOVA|GODLIKE|ACE|AERO|STEEL/.test(m.label), top = /ROG|GODLIKE|ACE|TAICHI|CARBON|UNIFY|NOVA/.test(m.label) || /MASTER|XTREME|HERO|APEX|EXTREME/i.test(m.line), INK = m.white || m.tone === 's' ? '#33363b' : '#d9dce0', GO = '#c4c8cd';
 
   part('pcb', 'Circuit board', -4, (b, n) => {
     const s = rr(m.w, m.h, .25, (xr - 12.2) / 2, (yb + 15.25) / 2); for (const [x, y] of HL) s.holes.push(hole(x, y, .2)); b.ext(M.pcbEdge, s, .15, 0, 0, -.08);
     const tex = pcbTex(m.w, m.h, 64, m.white ? '#c9ccd0' : '#0d0f12', m.white ? '#b4b8bd' : '#1f262b', 42, 5), c = tex.image.getContext('2d'), k = 64, X = x => (x + 12.2) * k, Y = y => (15.25 - y) * k;
     c.strokeStyle = '#8d9298'; c.lineWidth = 1.5; const T = (t, x, y, p = 14, o = {}) => txt(c, t, X(x), Y(y), p, { f: 'Arial', c: '#9aa0a6', ...o });
     T('DDR' + m.ddr, 6.6, .0); T('PCIEX16_1', -1.4, -2.05, 12); if (big) T(m.logo, dy ? -9.6 : -1.3, dy ? -3.2 : -13.7, dy ? 30 : 46, { w: 800, ls: 6, c: '#5d646b' }); T('ATX 24P', 10.3, 1.7, 11); T('CPU_FAN', 4, 14.5, 10); if (m.m2.length) T('M.2_1', 3.6, 2.8, 10); T('AUDIO', -9.8, -10.6, 11);
+    if (big) { brandMark(c, m.brand, X(-1.3), Y(dy ? -4.6 : -15), 240, 34, '#6d747b'); T(m.line, 6.5, dy ? -8.6 : -14.4, 12); for (const [t, x, y] of [['CPU_OPT', 6.4, 14.5], ['SYS_FAN1', 9.6, 12.2], ['ARGB_1', 10.9, 9.5], ['JRGB1', 10.9, 8.3], ['U32G2_C', 10.9, -.6], ['SATA6G', 10.2, -2], ['CLR_CMOS', 3.6, -14 + dy], ['COM1', -5, -14.4 + dy], ['TPM', -3, -14.4 + dy], ['F_PANEL', 10, -13.9 + dy], ['USB_1', 5.2, -14.4 + dy], ['SYS_FAN2', -4.9, -13 + dy]]) T(t, x, y, 9); }
+    T('PCIe ' + m.slotGen + '.0 x16', -4.6, -2.05, 10); for (let i = 0; i < m.dimm.length; i++) T('DIMM_' + (m.dimm.length > 2 ? ['A1', 'A2', 'B1', 'B2'][i] : 'AB'[i] + '1'), m.dimm[i], 15.05, 9); c.strokeStyle = '#7d848b'; c.lineWidth = 1; for (const [x, y, w, h] of [[-5.4, 3.7, 7.4, 7.2], [xr - 1.8, 2.2, 1.7, 5.5]]) c.strokeRect(X(x), Y(y + h), w * k, h * k);
     for (const [x, y] of HL) { c.fillStyle = '#a9adb2'; c.beginPath(); c.arc(X(x), Y(y), 25, 0, 7); c.fill(); }
     c.strokeStyle = '#c39a4a'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(-7.6), Y(-15.2)); c.lineTo(X(-7.6), Y(-10)); c.lineTo(X(-9), Y(-8.6)); c.lineTo(X(-12.2), Y(-8.6)); c.stroke(); tex.needsUpdate = true;
     const sg = new THREE.ShapeGeometry(s, 10), u = sg.attributes.uv, p = sg.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, (p.getX(i) + 12.2) / m.w, (p.getY(i) - yb) / m.h);
@@ -27,6 +29,14 @@ function buildBoard(root, C) {
     for (let i = 0; i < 5; i++) { b.box(M.plastic, 1.05, .45, .7, 3.6 + i * 1.6, yb + .55, Z + .35, .03); for (let q = 0; q < 4; q++) b.box(M.gold, .06, .06, .8, 3.27 + i * 1.6 + q * .22, yb + .55, Z + .45, 0); }
     for (let i = 0; i < 2; i++) { b.box(M.plastic, .9, 1.9, .85, 11.6, -2 - i * 2.4, Z + .42, .04); b.box(M.blue, .1, 1.5, .4, 12.02, -2 - i * 2.4, Z + .45, 0); }
     if (!dy) b.box(M.chip, .8, .8, .1, -6, -11.4, Z + .05, .01);
+    if (!dy) decal(n, 1.7, 1.7, (c, w, h) => { txt(c, '+', w / 2, h * .22, h * .22, { f: 'Arial', c: '#55585d' }); txt(c, 'CR2032', w / 2, h * .5, h * .17, { f: 'Arial', c: '#55585d' }); txt(c, 'LITHIUM  3V', w / 2, h * .7, h * .1, { f: 'Arial', c: '#55585d' }); }, [-1.6, -11.4, Z + .33]);
+    const lab = (t, u, x, y, w) => decal(n, w, w, (c, W) => { txt(c, t, W / 2, W * .4, W * .2, { f: 'Arial', c: '#a4a8ae' }); txt(c, u, W / 2, W * .64, W * .14, { f: 'Arial', c: '#83878e', w: 400 }); c.fillStyle = '#83878e'; c.beginPath(); c.arc(W * .14, W * .86, W * .05, 0, 7); c.fill(); }, [x, y, Z + .125], [0, 0, 0], { s: 120 }); lab('AUDIO', 'HD CODEC', -9.6, -12.6 + dy, .95); if (!dy) lab('BIOS', 'FLASH ROM', -6, -11.4, .75);
+    /* loose headers: fans, lights, front panel, plus the status lights and buttons of better boards */
+    const pin = (x, y, q, v, mat = M.plastic) => { b.box(mat, v ? .55 : q * .25 + .1, v ? q * .25 + .1 : .55, .5, x, y, Z + .25, .03); for (let i = 0; i < q; i++) { const a = (i - (q - 1) / 2) * .25; b.box(M.gold, .06, .06, .55, x + (v ? 0 : a), y + (v ? a : 0), Z + .48, 0); } };
+    pin(4.6, 14.85, 4, 0); pin(6.4, 14.85, 4, 0, M.grey); pin(11.75, 12.3, 4, 1); pin(11.75, 9.6, 3, 1, M.white); pin(11.75, 8.5, 4, 1, M.grey); pin(-4.9, yb + .55, 4, 0); pin(-3.4, yb + .55, 3, 0, M.white);
+    b.box(M.zinc, 1.2, .5, .9, 11.35, -.55, Z + .45, .06).box(M.black, .1, .3, .5, 11.96, -.55, Z + .45, 0); // front USB-C
+    for (let i = 0; i < 4; i++) b.box([M.red, M.yellow, M.white, M.pcbGreen][i], .16, .1, .05, 9.55, 14 - i * .3, Z + .03, 0); decal(n, .8, 1.3, (c, w, h) => ['CPU', 'DRAM', 'VGA', 'BOOT'].forEach((t, i) => txt(c, t, w * .05, h * (.14 + i * .235), h * .16, { a: 'left', f: 'Arial', c: '#9aa0a6' })), [10.1, 13.55, Z + .004]);
+    if (top) { b.box(M.chip, 1.2, .8, .3, 10, 12.1, Z + .15, .02).box(M.gloss, .7, .7, .35, 11.6, 13.7, Z + .18, .1).box(M.red, .5, .5, .35, 11.6, 11.2, Z + .18, .08); decal(n, 1.1, .7, (c, w, h) => txt(c, 'A0', w / 2, h * .55, h * .85, { f: '"Courier New", monospace', c: '#ff5a3c' }), [10, 12.1, Z + .31], [0, 0, 0], { glow: 1.4 }); decal(n, .5, .5, (c, w) => { c.strokeStyle = '#e8eaed'; c.lineWidth = w * .09; c.beginPath(); c.arc(w / 2, w / 2, w * .32, -.9, PI + .9); c.moveTo(w / 2, w * .1); c.lineTo(w / 2, w * .5); c.stroke(); }, [11.6, 13.7, Z + .365]); }
   }, { view: [.2, .3, 1] });
 
   part('socket', sockName(m.sock) + ' socket', 4, b => {
@@ -54,14 +64,17 @@ function buildBoard(root, C) {
     b.ext(TH.sink, poly([[-8.5, 2.2], [-6.4, 2.2], [-6.05, 2.7], [-6.05, 12.2], [-6.6, 12.9], [-8.5, 12.9]]), .5, 0, 0, .2, 0, 0, 0, .06);
     for (let i = 0; i < 6; i++) b.box(TH.sink, .28, 10.2, 1.7, -8.25 + i * .4, 7.6, 1.5, .05);
     const vw = big ? 8 : 6, vx = big ? -.6 : -1.6; b.ext(TH.sink, rr(vw, 1.9, .2, vx, 13.75), .4, 0, 0, .2, 0, 0, 0, .05); for (let i = 0; i < 5; i++) b.box(TH.sink, vw - .2, .24, 1.5, vx, 13 + i * .37, 1.3, .05);
+    b.screw(-7.4, 12.5, .72, .16); b.screw(-7.4, 2.7, .72, .16); b.screw(vx + vw / 2 - .4, 13.75, .62, .16); if (big) decal(n, 3.6, .9, (c, w, h) => brandMark(c, beast ? 'MSI' : m.brand, w / 2, h / 2, w * .9, h * .6, INK), [vx, 14.71, 1.1], [-H, 0, 0], { metal: .5 });
     b.tube(M.copper, [[-7.2, 3, .85], [-7.2, 10, .85], [-7, 12.4, .85], [-5.6, 13.6, .85], [-3, 13.7, .85], [vx + vw / 2 - .8, 13.7, .85]], .26, 50, 12);
   });
   part('shroud', 'I/O cover', 12.6, (b, n) => {
     b.ext(TH.sink, poly([[-12.1, 1.1], [-9.6, 1.1], [-8.7, 2.3], [-8.7, 14], [-9.3, 15], [-12.1, 15]]), 3.7, 0, 0, .15, 0, 0, 0, .15);
     if (/ROG|AORUS|CARBON|EDGE|TAICHI|PHANTOM|NOVA|GODLIKE|ACE|AERO|STEEL/.test(m.label)) b.box(M.rgb, .1, 9.6, .5, -8.72, 7.8, 3.1, .02); else b.box(accOf(m), .06, 9.6, .35, -8.7, 7.8, 3.1, .02); for (let i = 0; i < 5; i++) b.box(M.black, 2.6, .09, .05, -10.4, 3.2 + i * .32, 3.85, 0);
-    decal(n, 8, 2.2, (c, w, h) => { const i = m.white || m.tone === 's' ? '#33363b' : '#d9dce0'; fitTxt(c, m.label, w / 2, h * .38, h * .5, w * .94, { f: 'Arial Black, Arial', w: 900, c: i }); txt(c, m.brand.toUpperCase() + '   ' + m.logo, w / 2, h * .8, h * .2, { f: 'Arial', w: 600, ls: 2, c: i }); }, [-10.4, 9.6, 3.86], [0, 0, H], { metal: .6, rough: .35 });
+    const ic = lm === 'ROG' ? 'rog' : beast ? 'dragon' : '', yT = ic ? 7.4 : 9.6, wT = ic ? 6 : 8; b.box(M.black, .03, 11, .04, -11.2, 8, 3.86, 0).box(accOf(m), .05, 3.2, .05, -11.55, 12.8, 3.86, 0); for (const y of [2.2, 14.5]) b.screw(-10.6, y, 3.84, .15);
+    if (ic) (LIT ? litDecal : decal)(n, 2.5, 2.5, (c, w, h) => icon(c, ic, w / 2, h / 2, w * .95, h * .95, LIT ? '#fff' : INK), [-10.4, 12.2, 3.87], [0, 0, 0], LIT ? {} : { metal: .6 });
+    decal(n, wT, 2, (c, w, h) => { const same = lm === m.label || lm.startsWith(m.label); if (same && lm !== 'ROG') brandMark(c, lm, w / 2, h * .38, w * .94, h * .52, INK); else fitTxt(c, m.label === 'ROG' ? m.line.replace(/^ROG\s*/i, '').split(/\s+/)[0].toUpperCase() : m.label, w / 2, h * .38, h * .5, w * .94, { f: 'Arial Black, Arial', w: 900, c: INK }); const k = brandMark(c, m.brand, w * .3, h * .82, w * .34, h * .2, INK); txt(c, m.logo, w * .72, h * .82, h * .2, { f: 'Arial', w: 600, ls: 2, c: INK }); }, [-10.4, yT, 3.86], [0, 0, H], { metal: .6, rough: .35 });
   });
-  part('io', 'Rear I/O ports', 1.5, b => {
+  part('io', 'Rear I/O ports', 1.5, (b, n) => {
     const X = -12.25; const s = rr(4.3, 15.7, .1); const P = [[7, 13.9, 'btn'], [7, 12.4, 'hdmi'], [7, 10.6, 'c'], [7, 9, 'a'], [7, 7.2, 'a'], [7, 5.4, 'a'], [7, 3.4, 'net'], [7, 1.2, 'wifi'], [7, -.4, 'jack']]; for (let i = 0; i < 14; i++) s.holes.push(slot(3.7 - 2.15, 1 + i * 1.02 - 7.4, .5, .5, .12));
     b.ext(M.case, s, .1, X, 7.4, 2.2, 0, -H, 0);
     for (const [, y, k] of P) {
@@ -73,7 +86,7 @@ function buildBoard(root, C) {
       if (k === 'jack') for (const z of [.6, 1.7]) b.ring(M.gold, .36, .18, .5, X - .05, y + .2, z, 'x', 24).ring(z < 1 ? M.red : M.blue, .42, .36, .16, X - .1, y + .2, z, 'x', 24);
       if (k === 'btn') for (const z of [.7, 1.7]) b.cyl(M.steel, .26, .3, X - .1, y, z, 'x', 20);
     }
-    b.box(M.pcb, 1.8, 14, .08, -11, 7.4, .12, 0);
+    b.box(M.pcb, 1.8, 14, .08, -11, 7.4, .12, 0); decal(n, 1, 15.4, (c, w, h) => { for (const [t, y] of [['BIOS', 13.9], ['HDMI', 12.4], ['USB-C', 10.6], ['10G', 9], ['5G', 7.2], ['5G', 5.4], ['LAN', 3.4], ['WI-FI', 1.2], ['AUDIO', -.4]]) txt(c, t, w / 2, (7.4 + 7.7 - y) / 15.4 * h, w * .27, { f: 'Arial', c: '#c4c8cd' }); }, [X - .06, 7.4, 2.75], [0, -H, 0], { s: 60 });
   }, { ex: [-7, 0, 1.5], view: [-1, .3, .6] });
 
   part('dimm', 'DDR' + m.ddr + ' memory slots', 4, b => {
@@ -89,19 +102,20 @@ function buildBoard(root, C) {
       for (let i = 0; i < 80; i++) for (const s of [-1, 1]) b.box(M.gold, .05, .03, .5, -7 + i * .107, y + s * .15, Z + .75, 0); b.box(M.plastic, .9, .6, 1.3, 2.1, y, Z + .6, .08); if (a) b.box(M.steel, .5, .9, .25, 2.4, y - .1, Z + .2, .04);
     }
   });
-  if (m.m2.length) part('m2sink', 'M.2 heatsink', 9.5, b => { b.box(TH.sink, 9.2, 2.35, .5, -1.4, 1.32, 1.0, .08); for (let i = 0; i < 5; i++) b.box(M.black, 9.21, .07, .06, -1.4, .65 + i * .33, 1.24, 0); b.box(M.silicone, 7.8, 2, .1, -1.6, 1.32, .72, 0); for (const x of [-5.7, 2.9]) b.screw(x, 1.32, 1.25, .22); });
+  if (m.m2.length) part('m2sink', 'M.2 heatsink', 9.5, (b, n) => { b.box(TH.sink, 9.2, 2.35, .5, -1.4, 1.32, 1.0, .08); for (let i = 0; i < 5; i++) b.box(M.black, 9.21, .07, .06, -1.4, .65 + i * .33, 1.24, 0); b.box(M.silicone, 7.8, 2, .1, -1.6, 1.32, .72, 0); for (const x of [-5.7, 2.9]) b.screw(x, 1.32, 1.25, .22); b.box(accOf(m), .5, 2.36, .04, 1.9, 1.32, 1.24, 0, 0, 0, 0); decal(n, 5, .8, (c, w, h) => { const k = brandMark(c, lm, 0, h / 2, w * .5, h * .72, INK, { a: 'left' }); txt(c, 'M.2  PCIe ' + m.m2[0] + '.0', w, h / 2, h * .4, { a: 'right', f: 'Arial', w: 600, c: INK }); }, [-1.9, 2.22, 1.26], [0, 0, 0], { metal: .5 }); });
   if (big && m.m2.length > 1) part('m2armor', 'Lower M.2 cover', 7, (b, n) => {
     b.ext(TH.sink, poly([[-8.4, -8.6], [2.1, -8.6], [2.9, -7.8], [2.9, -2.5], [-7.5, -2.5], [-8.4, -3.4]]), .5, 0, 0, .55, 0, 0, 0, .06); for (let i = 0; i < 7; i++) b.box(i % 3 ? M.black : accOf(m), .09, 5.6, .05, -7.5 + i * .3, -5.5, 1.05, 0, 0, 0, -.35); decal(n, 7, 1.4, (c, w, h) => fitTxt(c, m.line, w / 2, h / 2, h * .45, w * .96, { f: 'Arial', w: 700, c: m.white || m.tone === 's' ? '#33363b' : '#b9bdc3' }), [-1, -7.6, 1.06], [0, 0, 0], { metal: .5 });
-    b.box(M.silicone, 7.8, 2, .1, -1.6, -4.2, .5, 0).box(M.silicone, 7.8, 2, .1, -1.6, -7, .5, 0); b.screw(2.3, -8, 1.05, .2); b.screw(-7.4, -3.1, 1.05, .2);
+    b.box(M.silicone, 7.8, 2, .1, -1.6, -4.2, .5, 0).box(M.silicone, 7.8, 2, .1, -1.6, -7, .5, 0); b.screw(2.3, -8, 1.05, .2); b.screw(-7.4, -3.1, 1.05, .2); b.box(M.black, 9.6, .06, .04, -2.6, -5.6, 1.05, 0); for (const x of [-5.4, -.6]) b.box(M.black, .06, 5.4, .04, x, -5.5, 1.05, 0, 0, 0, -.35); decal(n, 2.4, .5, (c, w, h) => txt(c, 'M.2_2   M.2_3', w / 2, h / 2, h * .62, { f: 'Arial', c: INK, w: 600 }), [1, -3, 1.06]); if (beast || lm === 'ROG') decal(n, 3, 3, (c, w, h) => icon(c, beast ? 'dragon' : 'rog', w / 2, h / 2, w * .95, h * .95, INK), [-3, -4.6, 1.065], [0, 0, 0], { metal: .7, rough: .3 });
   });
   if (big) part('chipset', 'Chipset and heatsink', 6, (b, n) => {
     n.userData.n.base.y = dy * .3; b.box(M.substrate, 2.5, 2.5, .1, 6.6, -5.2, Z + .05, .01).box(M.silicon, 1, .9, .08, 6.6, -5.2, Z + .14, 0).box(M.substrate, 2.5, 2.5, .1, 6.6, -8.8, Z + .05, .01).box(M.silicon, 1, .9, .08, 6.6, -8.8, Z + .14, 0);
     b.ext(TH.sink, poly([[3.4, -10.9], [9.4, -10.9], [10.4, -9.9], [10.4, -3.4], [9.7, -2.7], [4.4, -2.7], [3.4, -3.7]]), .75, 0, 0, .3, 0, 0, 0, .1); b.box(accOf(m), .14, 5, .05, 9.7, -6.8, 1.06, .02); for (let i = 0; i < 4; i++) b.box(M.black, 4.6, .08, .05, 6.4, -9.2 + i * .3, 1.05, 0);
-    decal(n, 5, 1.4, (c, w, h) => fitTxt(c, m.logo, w / 2, h / 2, h * .62, w * .95, { f: 'Arial Black, Arial', w: 900, c: m.white || m.tone === 's' ? '#33363b' : '#c4c8cd' }), [6.5, -5.2, 1.06], [0, 0, 0], { metal: .7, rough: .3 });
+    const ic = lm === 'ROG' ? 'rog' : beast ? 'dragon' : '', dr = (c, w, h, col) => ic ? icon(c, ic, w / 2, h / 2, w * .96, h * .96, col) : brandMark(c, lm, w / 2, h / 2, w * .96, h * .5, col); (LIT ? litDecal : decal)(n, 4.8, 3.2, (c, w, h) => dr(c, w, h, LIT ? '#fff' : GO.replace('#c4c8cd', INK)), [6.5, -5, 1.07], [0, 0, 0], LIT ? {} : { metal: .7, rough: .3 });
+    decal(n, 4.6, .9, (c, w, h) => { fitTxt(c, m.logo + '  ' + m.label, 0, h / 2, h * .5, w, { a: 'left', f: 'Arial', w: 700, ls: 1, c: INK }); }, [6.2, -10.1, 1.06], [0, 0, 0], { metal: .6 }); for (const [x, y] of [[4, -3.3], [9.8, -10.2]]) b.screw(x, y, 1.03, .17); for (let i = 0; i < 5; i++) b.box(i === 2 ? accOf(m) : M.black, .06, 2.6, .04, 8 + i * .28, -9.2, 1.05, 0, 0, 0, -.5);
   });
   part('power', 'Power connectors', 4, b => {
     const pins = (x, y, c, r, v) => { const w = c * .42 + .12, h = r * .42 + .18; b.box(M.plastic, v ? h : w, v ? w : h, 1.1, x, y, Z + .55, .04); for (let i = 0; i < c; i++) for (let j = 0; j < r; j++) { const a = (i - (c - 1) / 2) * .42, d = (j - (r - 1) / 2) * .42, px = x + (v ? d : a), py = y + (v ? a : d); b.box(M.black, .34, .34, .02, px, py, Z + 1.1, 0).box(M.gold, .09, .09, .3, px, py, Z + 1.0, 0); } };
-    pins(xr - .9, 4.95, 12, 2, 1); pins(-7.5, 14.35, 4, 2, 0); if (m.eps > 1) pins(-5.2, 14.35, 4, 2, 0);
+    pins(xr - .9, 4.95, 12, 2, 1); pins(-7.5, 14.35, 4, 2, 0); if (m.eps > 1) pins(-5.2, 14.35, 4, 2, 0); b.box(M.plastic, .3, 1, .5, xr - .1, 4.95, Z + .7, .04); if (top) for (const x of [-7.5, -5.2].slice(0, m.eps)) b.box(M.steel, 2, .08, 1, x, 13.82, Z + .55, .02).box(M.steel, .08, 1.1, 1, x - .98, 14.35, Z + .55, .02); // latch and steel armour
   });
 }
 
@@ -120,17 +134,19 @@ function ramLook(r) {
   return { side: [[-6.65, .75], [6.65, .75], ...up], bar, mat, ink: light ? '#33363b' : '#e3e5e8', acc: light ? M.grey : M.sinkHi, deco: /trident|delta|beast|renegade|viper|flare|ripjaws|predator|vulcan/i.test(s) };
 }
 function buildRAM(root, C) {
-  const r = C.ram, xs = r.n === 4 ? C.mobo.dimm : C.mobo.dimm.length > 2 ? [C.mobo.dimm[1], C.mobo.dimm[3]] : C.mobo.dimm, mx = (xs[0] + xs[xs.length - 1]) / 2, key = r.brand + r.series + r.tone + r.sp + r.h + r.ddr + r.gb, NK = -NOTCH[r.ddr], LS = ramLook(r);
+  const r = C.ram, xs = r.n === 4 ? C.mobo.dimm : C.mobo.dimm.length > 2 ? [C.mobo.dimm[1], C.mobo.dimm[3]] : C.mobo.dimm, mx = (xs[0] + xs[xs.length - 1]) / 2, key = r.brand + r.series + r.tone + r.sp + r.h + r.ddr + r.gb + r.cl + r.mpn, NK = -NOTCH[r.ddr], LS = ramLook(r);
   const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
   const g = node(root, 'ram', r.brand + ' ' + r.series, { at: [MB[0] + mx, MB[1] + 7.5, MB[2] + .35], quat: q, ex: [9, 3, 25], pose: [0, 0, 0], view: [.4, .35, 1] });
   for (let s = 0; s < r.n; s++) {
     const id = 'ram-' + (s + 1), m = node(g, id, `${r.gb} GB module ${s + 1}`, { info: 'ram-module', at: [0, 0, xs[s] - mx], ex: [0, s % 2 ? -1.6 : 2.6, (s - (r.n - 1) / 2) * (r.n > 2 ? 5 : 10)], view: [.35, .4, 1] });
     const part = (k, nm, ex, make) => { const n = node(m, `${id}-${k}`, nm, { info: 'ram-' + k, ex, view: [.3, .3, 1] }); n.add(proto('ram-' + k + key, () => { const b = new Batch(), h = new THREE.Group(); make(b, h); h.add(b.done()); return h; })); };
-    if (r.rgb) part('bar', 'Light bar', [0, 3.6, 0], b => b.ext(M.rgbDim, poly(LS.bar), .5, 0, 0, -.25, 0, 0, 0, .06));
+    if (r.rgb) part('bar', 'Light bar', [0, 3.6, 0], b => { b.ext(M.rgbDim, poly(LS.bar), .5, 0, 0, -.25, 0, 0, 0, .06); const H1 = Math.max(3.25, r.h - .35); for (let i = 0; i < 9; i++) b.box(M.grey, .035, .32, .505, -5.6 + i * 1.4, H1 + .13, 0, 0); });
     for (const f of [1, -1]) part(f > 0 ? 'front' : 'rear', f > 0 ? 'Front heat spreader' : 'Rear heat spreader', [0, 0, f * 3.4], (b, h) => {
       b.ext(LS.mat, poly(LS.side), .1, 0, 0, f > 0 ? .24 : -.34, 0, 0, 0, .03);
       for (let i = 0; i < 5; i++) for (const t of [-1, 1]) if (LS.deco) b.box(LS.acc, .1, 1.3, .03, t * (4.7 + i * .28), 2.3, f * .345, .01, 0, 0, t * -.45); b.box(M.silicone, 12, 1.3, .06, 0, 1.9, f * .2, 0);
-      decal(h, 8, 1.6, (c, w, hh) => { const i = LS.ink; fitTxt(c, r.series.replace(/ RGB$/, '').toUpperCase(), w / 2, hh * .36, hh * .42, w * .96, { f: 'Arial', w: 800, c: i }); txt(c, `${r.brand.toUpperCase()}   DDR${r.ddr} ${r.sp}`, w / 2, hh * .78, hh * .2, { f: 'Arial', w: 500, ls: 2, c: i }); }, [0, 2.1, f * .347], [0, f > 0 ? 0 : PI, 0]);
+      decal(h, 8, 1.6, (c, w, hh) => { const i = LS.ink; fitTxt(c, r.series.replace(/ RGB$/, '').toUpperCase(), w / 2, hh * .32, hh * .4, w * .96, { f: 'Arial', w: 800, c: i, ls: 1 }); const mk = lineMark(r.brand, r.series); brandMark(c, mk, w * .28, hh * .78, w * .4, hh * .28, i); txt(c, `DDR${r.ddr}-${r.sp}`, w * .73, hh * .79, hh * .2, { f: 'Arial', w: 600, ls: 2, c: i }); }, [0, 2.1, f * .347], [0, f > 0 ? 0 : PI, 0]);
+      if (f < 0) decal(h, 2.4, 1, (c, w, hh) => { c.fillStyle = '#e9eaec'; c.fillRect(0, 0, w, hh); fitTxt(c, r.mpn || r.series, w * .04, hh * .18, hh * .17, w * .9, { a: 'left', f: 'Arial', w: 700, c: '#16181b' }); txt(c, `${r.gb}GB  CL${r.cl}  DDR${r.ddr}-${r.sp}`, w * .04, hh * .4, hh * .13, { a: 'left', f: 'Arial', w: 600, c: '#33363b' }); barcode(c, w * .04, hh * .54, w * .62, hh * .22, r.sp, '#16181b'); cert(c, w * .04, hh * .89, hh * .13, '#33363b'); qr(c, w * .76, hh * .5, hh * .4, r.gb, '#16181b', '#e9eaec'); }, [5.1, 1.5, -.35], [0, PI, 0], { solid: true, s: 110 });
+      for (const x of [-6.3, 6.3]) b.cyl(LS.acc, .12, .03, x, 1.05, f * .345, 'z', 14); b.box(LS.acc, 12.6, .05, .02, 0, 1.12, f * .345, 0);
     });
     part('chips', 'DRAM chips', [0, 0, 1.5], (b, h) => {
       for (let i = 0; i < 8; i++) { const x = -5.5 + i * 1.32 + (i > 3 ? 1.75 : 0); b.box(M.chip, 1.05, 1.15, .1, x, 1.95, .13, .015); }
@@ -150,7 +166,7 @@ function buildSSD(root, C, k) {
   const part = (k, nm, z, make) => { const n = node(g, ID + '-' + k, nm, { info: 'ssd-' + k, ex: [0, 0, z], view: [.25, .7, 1] }), b = new Batch(); make(b, n); b.done(n); };
   part('label', 'Copper-backed label', 3.6, (b, n) => {
     b.box(M.copper, 6.9, 2.06, .02, .35, 0, .19, 0);
-    decal(n, 6.9, 2.06, (c, w, h) => { c.fillStyle = '#111316'; c.fillRect(0, 0, w, h); c.fillStyle = driveHue(S); c.fillRect(0, 0, w * .025, h); txt(c, S.brand.toUpperCase(), w * .06, h * .2, h * .16, { a: 'left', f: 'Arial', w: 700, c: '#c9ccd1' }); fitTxt(c, S.line, w * .06, h * .43, h * .25, w * .6, { a: 'left', f: 'Arial', w: 800 }); txt(c, 'PCIe ' + S.gen + '.0 x4  M.2', w * .06, h * .62, h * .1, { a: 'left', f: 'Arial', w: 400, c: '#b9bcc2' }); txt(c, S.cap, w * .84, h * .4, h * .3, { f: 'Arial', w: 800 }); const R = rng(3); c.fillStyle = '#d6d8db'; for (let x = w * .06; x < w * .5; x += 4 + R() * 6) c.fillRect(x, h * .72, 2 + R() * 3, h * .16); }, [.35, 0, .203], [0, 0, 0], { solid: true, s: 140, rough: .4 });
+    decal(n, 6.9, 2.06, (c, w, h) => { c.fillStyle = '#111316'; c.fillRect(0, 0, w, h); c.fillStyle = driveHue(S); c.fillRect(0, 0, w * .025, h); brandMark(c, lineMark(S.brand, S.line) || 'SSD', w * .06, h * .19, w * .5, h * .2, '#e4e6e9', { a: 'left' }); qr(c, w * .87, h * .66, h * .26, 7, '#111316', '#e4e6e9'); cert(c, w * .56, h * .82, h * .11, '#9ca0a7'); txt(c, 'P/N ' + (S.mpn || S.id).toUpperCase(), w * .06, h * .94, h * .07, { a: 'left', f: 'Arial', w: 400, c: '#9ca0a7' }); fitTxt(c, S.line, w * .06, h * .43, h * .25, w * .6, { a: 'left', f: 'Arial', w: 800 }); txt(c, 'PCIe ' + S.gen + '.0 x4  M.2', w * .06, h * .62, h * .1, { a: 'left', f: 'Arial', w: 400, c: '#b9bcc2' }); fitTxt(c, S.cap, w * .97, h * .36, h * .3, w * .25, { a: 'right', f: 'Arial', w: 800 }); const R = rng(3); c.fillStyle = '#d6d8db'; for (let x = w * .06; x < w * .5; x += 4 + R() * 6) c.fillRect(x, h * .72, 2 + R() * 3, h * .16); }, [.35, 0, .203], [0, 0, 0], { solid: true, s: 140, rough: .4 });
   });
   const mark = (n, a, d, x, w = 1) => decal(n, w, .8, (c, W, hh) => { txt(c, a, W / 2, hh * .35, 30, { f: 'Arial', c: '#9ca0a7' }); txt(c, d, W / 2, hh * .66, 20, { f: 'Arial', c: '#83878e', w: 400 }); }, [x, 0, .172], [0, 0, 0], { s: 150 });
   part('nand', '3D NAND flash', 1.7, (b, n) => { for (const x of [.95, 2.7]) { b.box(M.chip, 1.45, 1.85, .11, x, 0, .115, .015); mark(n, S.tb > 1.5 ? S.tb / 2 + 'TB' : Math.round(S.tb * 500) + 'GB', '3D TLC NAND', x); } });

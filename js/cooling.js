@@ -1,5 +1,10 @@
 /* RGB fans, 360 mm radiator, pump head and tubes */
 
+/* back of a fan: round motor sticker, lead along a strut, lead tie */
+function fanTail(b, g, brand, t, line) { say('fan-label', 'The back of the fan.', 'One lead carries power, a speed signal and a control signal. The sticker covers the bearing.');
+  b.cyl(M.chip, 1.6, .03, 0, 0, -t - .005, 'z', 40).tube(M.black, [[.9, .9, -t + .02], [2.6, 2.1, -t + .1], [4.1, 3.6, -t + .1], [5.1, 4.6, -t + .15], [5.75, 5.0, -t + .5]], .1, 30, 6).box(M.plastic, .5, .25, .2, 4.1, 3.6, -t + .05, .03, 0, 0, .75);
+  decal(g, 3.1, 3.1, (c, w) => { c.beginPath(); c.arc(w / 2, w / 2, w * .49, 0, 7); c.fillStyle = '#1c1e22'; c.fill(); c.strokeStyle = '#5a5e64'; c.lineWidth = w * .012; c.beginPath(); c.arc(w / 2, w / 2, w * .45, 0, 7); c.stroke(); if (brand) brandMark(c, brand, w / 2, w * .3, w * .56, w * .13, '#dfe2e6'); txt(c, line, w / 2, w * .5, w * .075, { f: 'Arial', w: 600, c: '#c4c8cd' }); txt(c, '4-PIN PWM', w / 2, w * .6, w * .065, { f: 'Arial', w: 500, c: '#9ca0a7' }); cert(c, w * .29, w * .74, w * .08, '#9ca0a7'); }, [0, 0, -t - .025], [0, PI, 0], { s: 90 });
+}
 /* 120 x 25 mm fan. Axis z, lit face towards +z. */
 function buildFan(parent, id, name, o = {}) {
   if (TH.fs) return buildRealFan(parent, id, name, o);
@@ -39,6 +44,7 @@ function buildFan(parent, id, name, o = {}) {
     b.cyl(TH.fan, 2.05, .28, 0, 0, -1.1, 'z', 40);
     return b.done();
   });
+  part('label', 'Cable and motor label', -9, () => { const g = new THREE.Group(), b = new Batch(); fanTail(b, g, '', 1.25, 'DC 12V  BRUSHLESS'); g.add(b.done()); return g; });
   part('motor', 'Motor and bearing', -2.8, () => {
     const b = new Batch();
     b.ring(M.pcbGreen, 1.55, .4, .08, 0, 0, -.88).ring(M.gold, .42, .18, 1.3, 0, 0, -.25, 'z', 24);
@@ -58,21 +64,26 @@ function buildAIO(root, C) {
   const W = C.cooler, look = W.lcd ? 'lcd' : W.brand === 'ARCTIC' ? 'arctic' : /DeepCool|MSI|Thermalright|Fractal|ID-COOLING|Montech|Thermaltake/.test(W.brand) ? 'square' : 'round', BODY = W.tone === 'w' ? cm('fanW', 0xe4e6e9, 0, .45) : M.plastic, INK = W.tone === 'w' ? '#33363b' : '#d9dce0', LED = W.rgb ? M.rgb : M.grey;
   const a = node(root, 'aio', W.name, { ex: [0, 3, 40], view: [.5, .3, 1] });
   const p = node(a, 'pump', 'Pump head', { at: [MB[0] + C.mobo.cx, 30.45, 1.62], ex: [-6, 0, 3], view: [.75, .45, 1], xview: [1, .4, .55] });
-  const part = (k, nm, ex, make) => { const n = node(p, 'pump-' + k, nm, { ex: [0, 0, ex], view: [.7, .5, 1] }), b = new Batch(); make(b, n); b.done(n); return n; };
+  const part = (k, nm, ex, make) => { const n = node(p, 'pump-' + k, nm, { ex: [0, 0, ex], view: [.7, .5, 1], ...(k === 'trim' ? { info: say('pump-trim', 'The outside of the pump.', 'A thin lead brings power and the speed signal from the motherboard. Swivelling metal collars let the tubes turn without leaking.') } : {}) }), b = new Batch(); make(b, n); b.done(n); return n; };
 
   part('display', look === 'lcd' ? 'Cap with display' : 'Pump cap', 8, (b, n) => {
-    if (look === 'arctic') { b.box(BODY, 7.8, 9.4, 1.5, 0, .5, 3.9, .5); b.ring(M.black, 2.2, 1.9, .2, 0, 2.6, 4.62, 'z', 40).add(cm('bladeK', 0x1b1c1f, 0, .42, { side: 2 }), bladeGeo(7, .6, 1.85, .5, { sweep: .5 }), 0, 2.6, 4.6).cyl(M.black, .65, .3, 0, 2.6, 4.7, 'z', 24); decal(n, 5, 1.1, (c, w, h) => txt(c, 'ARCTIC', w / 2, h / 2, h * .7, { f: 'Arial', w: 700, ls: 6, c: INK }), [0, -2.3, 4.66]); return; }
-    if (look === 'square') { b.box(BODY, 7.2, 7.2, .5, 0, 0, 4, .2).box(M.gloss, 6.4, 6.4, .1, 0, 0, 4.24, .04); decal(n, 6, 2, (c, w, h) => fitTxt(c, W.brand.toUpperCase(), w / 2, h / 2, h * .42, w * .9, { f: 'Arial', w: 800 }), [0, 0, 4.3], [0, 0, 0], { glow: W.rgb ? 1.1 : 0 }); return; }
-    if (look === 'round') { b.ring(BODY, 3.55, 3.05, .3, 0, 0, 4.05, 'z', 64).cyl(M.lens, 3.08, .2, 0, 0, 4.05, 'z', 64); if (W.rgb) for (let i = 0; i < 3; i++) b.ring(M.rgbDim, 2.9 - i * .28, 2.84 - i * .28, .02, 0, 0, 4.16, 'z', 64); decal(n, 4, 1.2, (c, w, h) => fitTxt(c, W.brand.toUpperCase(), w / 2, h / 2, h * .6, w * .92, { f: 'Arial', w: 800, ls: 3 }), [0, 0, 4.18], [0, 0, 0], { glow: W.rgb ? 1 : 0 }); return; }
+    if (look === 'arctic') { b.box(BODY, 7.8, 9.4, 1.5, 0, .5, 3.9, .5); b.ring(M.black, 2.2, 1.9, .2, 0, 2.6, 4.62, 'z', 40).add(cm('bladeK', 0x1b1c1f, 0, .42, { side: 2 }), bladeGeo(7, .6, 1.85, .5, { sweep: .5 }), 0, 2.6, 4.6).cyl(M.black, .65, .3, 0, 2.6, 4.7, 'z', 24); decal(n, 5, 1.1, (c, w, h) => brandMark(c, 'ARCTIC', w / 2, h / 2, w * .95, h * .7, INK), [0, -2.3, 4.66]); return; }
+    if (look === 'square') { b.box(BODY, 7.2, 7.2, .5, 0, 0, 4, .2).box(M.gloss, 6.4, 6.4, .1, 0, 0, 4.24, .04); decal(n, 5, 3.4, (c, w, h) => brandMark(c, dragonLine(W.brand, W.line) ? 'DRAGON' : W.brand, w / 2, h / 2, w * .86, h * .9, '#fff', { only: 1 }), [0, 0, 4.3], [0, 0, 0], { glow: W.rgb ? 1.1 : 0 }); for (const x of [-1, 1]) for (const y of [-1, 1]) b.box(W.rgb ? M.rgbDim : M.grey, 1.4, .06, .03, x * 2.35, y * 2.95, 4.3, 0).box(W.rgb ? M.rgbDim : M.grey, .06, 1.4, .03, x * 3, y * 2.3, 4.3, 0); return; }
+    if (look === 'round') { b.ring(BODY, 3.55, 3.05, .3, 0, 0, 4.05, 'z', 64).cyl(M.lens, 3.08, .2, 0, 0, 4.05, 'z', 64); if (W.rgb) for (let i = 0; i < 3; i++) b.ring(M.rgbDim, 2.9 - i * .28, 2.84 - i * .28, .02, 0, 0, 4.16, 'z', 64); decal(n, 3.6, 3.2, (c, w, h) => brandMark(c, W.brand, w / 2, h / 2, w * .9, h * .72, '#fff', { only: 1 }), [0, 0, 4.18], [0, 0, 0], { glow: W.rgb ? 1 : 0 }); return; }
     b.ring(BODY, 3.55, 2.7, .3, 0, 0, 4.05, 'z', 64).cyl(M.lens, 2.75, .2, 0, 0, 4.05, 'z', 64);
     decal(n, 5.2, 5.2, (c, w) => {
       c.beginPath(); c.arc(w / 2, w / 2, w / 2 - 2, 0, 7); c.fillStyle = '#05070a'; c.fill();
       c.lineWidth = w * .035; c.lineCap = 'round'; c.strokeStyle = '#23272e'; c.beginPath(); c.arc(w / 2, w / 2, w * .4, PI * .75, PI * 2.25); c.stroke();
       c.strokeStyle = '#ff9db0'; c.beginPath(); c.arc(w / 2, w / 2, w * .4, PI * .75, PI * 1.45); c.stroke();
-      txt(c, '47°', w * .52, w * .5, w * .32, { w: 600, f: 'Arial' }); txt(c, 'CPU', w / 2, w * .28, w * .08, { w: 600, f: 'Arial', c: '#aab' }); txt(c, C.cpu.name.replace(/^(Ryzen \d|Core Ultra \d) /, ''), w / 2, w * .74, w * .075, { w: 600, f: 'Arial', c: '#aab' });
+      txt(c, '47°', w * .52, w * .5, w * .32, { w: 600, f: 'Arial' }); txt(c, 'CPU', w / 2, w * .28, w * .08, { w: 600, f: 'Arial', c: '#aab' }); txt(c, C.cpu.name.replace(/^(Ryzen \d|Core Ultra \d) /, ''), w / 2, w * .7, w * .075, { w: 600, f: 'Arial', c: '#aab' }); brandMark(c, W.brand, w / 2, w * .84, w * .24, w * .09, '#dfe2e6');
     }, [0, 0, 4.17], [0, 0, 0], { glow: 1.1, rough: .1, s: 100 });
   });
   part('ring', W.rgb ? 'LED ring' : 'Trim ring', 5.6, b => { if (look === 'square') b.ext(LED, holes(rr(7.3, 7.3, .5), rr(6.8, 6.8, .4, 0, 0, THREE.Path)), .2, 0, 0, 3.55); else if (look !== 'arctic') b.ring(LED, 3.62, 3.35, .32, 0, 0, 3.7, 'z', 64); b.ring(M.pcb, 3.4, 2.4, .08, 0, 0, 3.6, 'z', 48); smds(b, -3, -3, 3, 3, 3.64, 60, 4, [[-2.4, -2.4, 2.4, 2.4]]); });
+  part('trim', 'Housing details', 1.2, (b, n) => { // side slots, cable, small print
+    const sq = look === 'square' || look === 'arctic', R0 = 3.62; for (let i = 0; i < 28; i++) { const a = i / 28 * PI * 2; if (Math.abs(Math.sin(a)) < .45 && Math.cos(a) > 0) continue; if (sq) { if (i < 14) b.box(M.black, .1, .04, 1.1, -3.1 + i * .48, i % 2 ? 3.61 : -3.61, 2.3, 0).box(M.black, .04, .1, 1.1, -3.61, -3.1 + i * .48, 2.3, 0); } else b.box(M.black, .05, .12, 1, Math.cos(a) * R0, Math.sin(a) * R0, 2.2, 0, 0, 0, a); }
+    b.box(M.plastic, 1.5, .5, .6, -1.2, sq ? 3.75 : 3.6, 1.5, .06); b.tube(M.black, [[-1.2, 3.9, 1.5], [-1.2, 4.6, 1.3], [-.4, 6, .3], [1.2, 7.4, -.6]], .16, 30, 8); for (const y of [-1.15, 1.15]) b.ring(M.nickel, .7, .56, .16, 3.95, y, 1.8, 'x', 28).ring(M.nickel, .7, .56, .16, 4.55, y, 1.8, 'x', 28);
+    decal(n, 2.4, .7, (c, w, h) => { txt(c, 'PUMP  DC 12V', w / 2, h * .3, h * .3, { f: 'Arial', w: 600, c: INK }); cert(c, w * .24, h * .74, h * .3, INK); }, [.9, sq ? -3.63 : -3.66, 2.5], [H, 0, 0], { s: 110 });
+  });
   part('motor', 'Motor and impeller', 3, b => {
     b.ring(M.steel, 1.7, 1.3, 1.1, 0, 0, 2.7, 'z', 40);
     for (let i = 0; i < 6; i++) { const t = i * PI / 3; for (let k = 0; k < 5; k++) b.box(M.coil, .08, .6, .85, Math.cos(t) * (.65 + k * .1), Math.sin(t) * (.65 + k * .1), 2.7, .02, 0, 0, t); }
@@ -99,7 +110,7 @@ function buildAIO(root, C) {
   for (const [y, z] of [[1.15, 8.5], [-1.15, 11.5]]) {
     const Y = 30.45 + y, q = C.mobo.cx + 1.7, e = C.radX + C.radL / 2 - .95, m = f => -3.9 + q + (e + 3.9 - q) * f;
     b.tube(M.tubeSleeve, [[-7.5 + q, Y, 4], [-6.3 + q, Y, 5.5], [-3.9 + q, Y + .2, 7.6], [m(.32), Y + .4, 9 + (z - 10) * .5], [m(.7), Y + 1.8, z], [m(.94), Y + 5, z], [e, 39.2 - C.case.drop, z], [e, 41.2 - C.case.drop, z]], .56, 90, 16);
-    b.cyl(M.nickel, .66, .9, e, 40.8 - C.case.drop, z, 'y', 24); b.add(M.nickel, new THREE.CylinderGeometry(.66, .66, .9, 24), -7.25 + q, Y, 4.3, 0, 0, -.72);
+    b.cyl(M.nickel, .66, .9, e, 40.8 - C.case.drop, z, 'y', 24).cyl(M.rubber, .72, 1.1, e, 39.9 - C.case.drop, z, 'y', 24, .62); if (z < 10) b.box(M.plastic, .5, 1.7, 3.6, e, 39 - C.case.drop, 10, .15); b.add(M.nickel, new THREE.CylinderGeometry(.66, .66, .9, 24), -7.25 + q, Y, 4.3, 0, 0, -.72);
   }
   b.done(t);
 }

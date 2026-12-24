@@ -10,8 +10,8 @@ function buildGPU(root, C, at) {
   const trim = (b, z) => { for (const s of [-1, 1]) { const p = []; for (let i = 0; i <= 24; i++) { const a = H + PI * i / 24; p.push([s * (CX + Math.cos(a) * R), Math.sin(a) * R, z]); } b.tube(M.sinkHi, p, .055, 60, 6); } };
 
   part('gpu-shroud', 'Front frame', 10, (b, n) => {
-    b.ext(M.gun, band(), 1.98, 0, 0, .02, 0, 0, 0, .1).ext(M.gun, bow(), .22, 0, 0, 1.76, 0, 0, 0, .04, 48); trim(b, 1.97);
-    decal(n, 7, .8, (c, w, h) => txt(c, C.gpu.name.replace(/ \d.*/, '').toUpperCase(), w / 2, h / 2, h * .72, { f: 'Arial', w: 700, ls: 3 }), [9.6, HH / 2 + .012, 1], [-H, 0, 0], { glow: 1.5 });
+    b.ext(M.gun, band(), 1.98, 0, 0, .02, 0, 0, 0, .1).ext(M.gun, bow(), .22, 0, 0, 1.76, 0, 0, 0, .04, 48); trim(b, 1.97); for (const s of [-1, 1]) for (const y of [-1, 1]) b.cyl(M.sinkHi, .14, .03, s * 2.2, y * 5.7, 1.99, 'z', 20).cyl(M.black, .06, .04, s * 2.2, y * 5.7, 1.99, 'z', 6); for (let i = 0; i < 9; i++) b.box(M.black, .5, .03, .16, -13 + i * .8, HH / 2 + .002, .55, 0); b.box(M.rgbDim, 3.4, .03, .05, 4.6, HH / 2 + .003, 1.5, 0);
+    decal(n, 7, .8, (c, w, h) => cardEdge(c, w, h, C.gpu, '#fff'), [9.6, HH / 2 + .012, 1], [-H, 0, 0], { glow: 1.5 });
     decal(n, 3.6, 1.1, (c, w, h) => { txt(c, C.gpu.name.split(' ')[1], w * .3, h / 2, h * .5, { f: 'Arial', w: 700, c: '#c9ccd1' }); txt(c, C.gpu.name.replace(/ \d+ GB/, '').split(' ').slice(2, 4).join(' '), w * .72, h / 2, h * .5, { f: 'Arial', w: 400, c: '#c9ccd1' }); }, [0, 0, 1.99], [0, 0, 0], { metal: .8, rough: .3 });
   });
   const fans = part('gpu-fans', 'Twin axial fans', 6.2, () => { });
@@ -60,6 +60,7 @@ function buildGPU(root, C, at) {
     b.ext(M.gun, band(), 1.98, 0, 0, -2, 0, 0, 0, .1).ext(M.gun, bow(), .22, 0, 0, -1.98, 0, 0, 0, .04, 48); trim(b, -1.97);
     for (const s of [-1, 1]) for (const y of [-1, 1]) b.screw(s * 2.2, y * 5.6, -1.98, .2, 'z', -1);
     decal(n, 5, 1.3, (c, w, h) => txt(c, C.gpu.name.replace('GeForce ', '').replace(/ \d+ GB/, ''), w / 2, h / 2, h * .55, { f: 'Arial', w: 700, c: '#d5d8dc' }), [0, 0, -2.0], [PI, 0, 0], { metal: .8, rough: .3 });
+    decal(n, 4.2, 1, (c, w, h) => brandMark(c, 'NVIDIA', w / 2, h / 2, w * .9, h * .8, '#b9bdc3'), [0, -4.2, -2.0], [PI, 0, 0], { metal: .8, rough: .3 }); decal(n, 4, .5, (c, w, h) => cert(c, w * .22, h / 2, h * .7, '#8b9097'), [0, 4.4, -2.0], [PI, 0, 0]);
   }, { view: [.4, .4, -1] });
 }
 function dieFace(n, w, h, map, at) {

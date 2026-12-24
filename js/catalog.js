@@ -189,7 +189,16 @@ function caseBox(c) {
 }
 CAT.case = byId(DB.cases.flatMap(c => c.cs.map(([id, tone, mpn]) => ({ id, brand: c.b, line: c.n, name: `${c.b} ${c.n}`, toneName: c.front === 'wood' && c.b !== 'Fractal Design' ? (tone === 'w' ? 'White, wood' : 'Black, wood') : c.front === 'wood' && tone === '' ? 'Charcoal, walnut' : c.front === 'wood' ? 'White, oak' : TONE[tone], type: c.type === 'dual' ? 'dual' : 'tower', style: c.front, f: c.f, led: c.type === 'dual' && !/angle/.test(c.front) || /led$/.test(c.front) ? 1 : 0, tone, white: tone === 'w', ...caseBox(c), rads: { 420: [240, 280, 360, 420], 360: [240, 280, 360], 280: [240, 280], 240: [240] }[c.rad], forms: [...c.f].map(q => ({ A: 'ATX', M: 'mATX', I: 'ITX' }[q])), psu: c.type === 'front' && !c.f.includes('M') ? ['SFX'] : ['ATX', 'SFX'], b35: c.type === 'front' ? c.d[0] > 420 ? Math.min(1, c.b35) : 0 : Math.min(2, c.b35), b25: Math.min(2, c.b25), front: c.type === 'tower' ? c.nf : 0, fanS: c.fs, len: c.gpu / 10, size: (c.n === 'North XL' ? [503, 240, 509] : c.d).map(v => Math.round(v)).join(' × ') + ' mm', mpn })).map(o => ({ ...o, name: `${o.name}, ${o.toneName}` }))));
 
-for (const c of Object.values(CAT.case)) { c.one = c.line === 'O11 Vision-M'; c.bare = !c.one && /^(O11|HS 420|Y70)/.test(c.line); } // one: a single rear fan in the box; bare: none
+/* [model, 120 mm places on the wall beside the board, places on the floor over the power supply, groups that come with fans: s side, b bottom, r rear] */
+const CASEFANS = [
+  [/^Vector V100$/, 3, 2, ''], [/^Vector V100R/, 3, 2, 'sr'], [/^(XR|XT VIEW|SKY 3|ATLAS|View 270|MPG VIXTA)|AP202/, 2, 0, 'sr'], [/^(TG3|FRAME 4500|Xtender VG)|AP304/, 3, 0, 'sr'], [/^(KING|HS02)/, 0, 3, 'br'],
+  [/^3500X/, 3, 0, ''], [/^NV9/, 3, 0, ''], [/^EVOLV X2/, 0, 0, ''], [/^FLOVA/, 2, 2, 'r'], [/^LANCOOL 21[67]/, 0, 2, ''], [/^H6/, 0, 0, 's'], [/^(H9|Y50|MAG PANO)/, 0, 0, 'sr'], [/^Y60/, 0, 0, 'br'], [/^(Y40|View 390)/, 0, 0, 'r'], [/^(C8|X400|Light Base|TUF Gaming GT502)/, 0, 0, '']
+];
+for (const c of Object.values(CAT.case)) {
+  if (c.line === 'Vector V150') { c.front = 2; c.fanS = 14; }
+  const f = CASEFANS.find(q => q[0].test(c.line)); if (f) { if (c.type !== 'dual') { c.sf = f[1]; c.bf = f[2]; } if (!c.front) c.inc = f[3]; if (c.type !== 'dual' && f[3]) c.led = 1; }
+  c.one = c.line === 'O11 Vision-M'; c.bare = !c.one && (c.inc === '' || /^(O11|HS 420|Y70)/.test(c.line)); // one: a single rear fan in the box; bare: none
+}
 /* 'stock' stands for whatever the case comes with; it has no price of its own */
 CAT.fans = byId([{ id: 'stock', brand: '', line: '', name: 'Fans the case comes with', pack: 1 }, ...FANS.map(([id, brand, line, pack, price, store, url, day, tone, look, lit, th, rpm, blades, about, rev], rank) => ({ id, brand, line, name: `${brand} ${line}`, pack, price, store, url, day, tone, white: tone === 'w', look, lit, rgb: lit, th, rpm, blades, about, rev: rev || 0, rank: rank + 1 }))]);
 CAT.psu = byId(DB.psu.map(([id, brand, line, w, sfx, eff, mod, len, hp, tone, mpn]) => ({ id, brand, line, name: `${brand} ${line} ${w} W`, w, f: sfx ? 'SFX' : 'ATX', eff: eff || 'Not listed', mod, len: (len || (sfx ? 100 : 160)) / 10, hp, tone, mpn })));
@@ -253,11 +262,13 @@ const FGROUPS = [['front', 'Front'], ['side', 'Side'], ['bottom', 'Bottom'], ['t
 const front12 = k => k.fanS === 12 ? k.front : Math.min(3, Math.floor((k.T - k.y0) / 12.05)); // all real fans here are 120 mm
 function fanLayout(C) {
   const k = C.case, b = C.b, fx = b.fx || {}, fd = b.fd || {}, f = C.fans, real = f.id !== 'stock', p = real ? C.fpos : k.bare ? 'none' : k.one ? 'rear' : 'all', all = p === 'all' || p === 'rad', dual = k.type === 'dual', aio = C.cooler.k === 'aio', out = C.lay = {};
+  const own = g => !real && k.inc ? k.inc.includes(g[0]) : all || p === 'in';
   const put = (g, n, on, o = {}) => { if (n < 1) return; const a = fx[g]; out[g] = { n, size: 12, dir: fd[g] || (g === 'rear' || g === 'top' ? 'out' : 'in'), ids: Array.from({ length: n }, (_, i) => { const id = a ? a[i] || '' : on ? f.id : ''; return !CAT.fans[id] || id === 'stock' && (k.bare || g === 'top') ? '' : id; }), ...o }; };
-  if (dual) { put('side', 3, all || p === 'in'); put('bottom', 3, all || p === 'in'); }
-  else if (k.front) { const a = fx.front, own = a ? a.length === k.front && a.every(x => !x || x === 'stock') : !real; put('front', own ? k.front : front12(k), all || p === 'in', own ? { size: k.fanS } : {}); }
+  if (dual) { put('side', 3, own('side')); put('bottom', 3, own('bottom')); }
+  else if (k.front) { const a = fx.front, fit = a ? a.length === k.front && a.every(x => !x || x === 'stock') : !real; put('front', fit ? k.front : front12(k), all || p === 'in', fit ? { size: k.fanS } : {}); }
+  if (!dual) { put('side', k.sf || 0, own('side')); put('bottom', k.bf || 0, real ? all || p === 'in' : !!k.inc && own('bottom')); }
   if (aio) { if (C.cooler.fan === 12) put('top', C.cooler.n, p === 'rad', { rad: 1 }); } else { const x1 = dual ? k.F - .8 : Math.min(k.F - .8, k.front ? frontBank(C).x - .1 : 99); put('top', Math.min(3, Math.floor((x1 + 22.7) / 12.04)), false); }
-  put('rear', 1, all || p === 'rear' || !dual && !k.front); return out;
+  put('rear', 1, !real && k.inc ? k.inc.includes('r') : all || p === 'rear' || !dual && !k.front && !k.sf && !k.bf && !k.bare); return out;
 }
 /* What to buy: [{ o, n fans, q packs }] */
 function fanBill(C) { const n = {}; for (const l of Object.values(C.lay)) for (const id of l.ids) if (id && id !== 'stock') n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, n]) => ({ o: CAT.fans[id], n, q: Math.ceil(n / CAT.fans[id].pack) })); }
@@ -282,6 +293,7 @@ function checks(C) {
   if (top > k.Z - .3) add('bad', 'gpu', `The graphics card is ${Math.max(1, mm(top - k.Z + .3))} mm too tall and hits the side glass.`, [[C.gx0, bot, k.Z - .3], [end, 22.7, top + .02]]);
   else if (top > k.Z - 1.4) add('warn', 'gpu', `Only ${mm(k.Z - .3 - top)} mm between the card and the glass. The power plug will be tight.`);
   if (bot < k.gy) add('bad', 'gpu', `The graphics card is ${mm(k.gy - bot)} mm too thick for the space below the slot.`, [[C.gx0, bot, 1.9], [Math.min(end, k.gx), k.gy, top]]);
+  else if (k.bf && bot < k.sh + 2.65 && C.lay.bottom?.ids.some(Boolean)) add('bad', 'gpu', `The graphics card hangs ${mm(k.sh + 2.65 - bot)} mm into the fans on the floor. Take those fans out to fit it.`, [[C.gx0, bot, 1.9], [Math.min(end, k.gx), k.sh + 2.65, top]]);
   if (C.cooler.k === 'aio') { const s = C.cooler.n * C.cooler.fan * 10; if (!k.rads.includes(s)) { const e = C.radX + C.radL / 2, lx = k.id === 'smallgen' ? k.gx + 2.7 : k.F - .5; add('bad', 'radiator', `This case has no room for a ${s} mm radiator. The largest it takes is ${Math.max(...k.rads)} mm.`, [[e > lx ? lx : C.radX - C.radL / 2, 39.4 - k.drop, 3.9], [e, 44.8 - k.drop, 16.1]]); } }
   else {
     let h = C.cooler.h; const raise = C.cooler.big && C.ram.h > 3.8 ? .8 : 0;

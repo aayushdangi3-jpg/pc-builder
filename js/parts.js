@@ -6692,7 +6692,7 @@ cases: [
 {"b":"ASUS","n":"A21","type":"tower","front":"mesh","rad":360,"nf":3,"fs":12,"d":[430,220,465],"gpu":380,"cool":165,"b35":2,"b25":3,"f":"MI","cs":[["6c2170cc","w","A21/WHT//"]]},
 {"b":"ASUS","n":"A31 PLUS","type":"tower","front":"mesh","rad":360,"nf":3,"fs":12,"d":[435,238,511],"gpu":380,"cool":165,"b35":2,"b25":2,"f":"AMI","cs":[["p30325","w","A31 PLUS TG ARGB WHITE"],["p30646","","A31 PLUS/BK/TG/ARGB//"]]},
 {"b":"ASUS","n":"Prime AP202","type":"tower","front":"glass","rad":360,"nf":0,"fs":12,"d":[441,236,460],"gpu":420,"cool":175,"b35":2,"b25":2,"f":"MI","cs":[["2c10b3c3","w","AP202 ARGB CASE WHITE"],["134db619","","AP202 ARGB CASE BLACK"]]},
-{"b":"ASUS","n":"Prime AP304","type":"tower","front":"glass","rad":360,"nf":0,"fs":12,"d":[535,240,450],"gpu":420,"cool":175,"b35":2,"b25":3,"f":"AMI","cs":[["p30714","","PRMAP304TGRGB/B"]]},
+{"b":"ASUS","n":"Prime AP304","type":"tower","front":"glass","rad":360,"nf":0,"fs":12,"d":[450,240,535],"gpu":420,"cool":175,"b35":2,"b25":3,"f":"AMI","cs":[["p30714","","PRMAP304TGRGB/B"]]},
 {"b":"ASUS","n":"ProArt PA401","type":"tower","front":"bars","rad":360,"nf":2,"fs":16,"d":[412,225,503],"gpu":315,"cool":160,"b35":2,"b25":4,"f":"AMI","cs":[["156ee5ba","","PA401/BK/WOOD/TG//"]]},
 {"b":"ASUS","n":"ROG Hyperion GR701","type":"tower","front":"mesh2","rad":420,"nf":3,"fs":14,"d":[639,268,659],"gpu":460,"cool":190,"b35":2,"b25":7,"f":"AMI","cs":[["7c942cc1","","GR701 ROG HYPERION"]]},
 {"b":"ASUS","n":"ROG Strix Helios","type":"tower","front":"glassled","rad":360,"nf":0,"fs":12,"d":[565,250,591],"gpu":450,"cool":190,"b35":2,"b25":6,"f":"AMI","cs":[["20c08ce0","","GX601 ROG STRIX HELIOS CASE/WT/AL/WITH HANDLE"]]},

@@ -67,8 +67,8 @@ function buildRadiator2(root, C) {
 const FI = fan => fan === 12 ? 0 : fan;
 /* Where each group sits. rot points the fan's face the way 'face' says; fans in a group stack along y (dir 1) or x. */
 function fanPlaces(C) {
-  const k = C.case, L = C.lay, o = {}, f = frontBank(C); if (L.side) o.side = { at: k.style === 'angle' ? [k.F - 6, sideY(k), k.Z - 6] : [k.F - 8.9, sideY(k), .5], rot: k.style === 'angle' ? [0, PI / 4, 0] : [0, 0, 0], ex: [24, 0, 10], dir: 1, face: 'inner' };
-  if (L.bottom) o.bottom = { at: [k.F > 18 ? -1.5 : -4, k.floor + 4.35, 9.8], rot: [-H, 0, 0], ex: [0, 0, 27], dir: 0, face: 'inner' }; if (L.front) o.front = { at: [f.x + 1.25, f.y, f.z], rot: [0, H, 0], ex: [16, 0, 0], dir: 1, face: 'outer' };
+  const k = C.case, L = C.lay, o = {}, f = frontBank(C); if (L.side) o.side = { at: k.style === 'angle' ? [k.F - 6, sideY(k), k.Z - 6] : [sideX(k), sideY(k), .5], rot: k.style === 'angle' ? [0, PI / 4, 0] : [0, 0, 0], ex: k.style === 'angle' ? [24, 0, 24] : [24, 0, 0], dir: 1, face: 'inner' };
+  if (L.bottom) o.bottom = { at: k.type === 'dual' ? [k.F > 18 ? -1.5 : -4, k.floor + 4.35, 9.8] : [k.bf > 2 ? k.F - 21.5 : /^Vector/.test(k.line) ? -7 : -2, k.sh + 1.42, Math.min(10, k.Z - 7.2)], rot: [-H, 0, 0], ex: [0, 0, 27], dir: 0, face: 'inner' }; if (L.front) o.front = { at: [f.x + 1.25, f.y, f.z], rot: [0, H, 0], ex: [16, 0, 0], dir: 1, face: 'outer' };
   if (C.cooler.k === 'aio') o.top = { at: [C.radX, 40.75 - k.drop, C.cooler.fan === 14 ? 10.1 : 10], rot: [H, 0, 0], ex: [0, 13, 0], dir: 0, face: 'inner' }; else if (L.top) o.top = { at: [-22.7 + L.top.n * 6.01, k.T - 2, 10], rot: [H, 0, 0], ex: [0, 16, 0], dir: 0, face: 'inner' };
   if (L.rear) o.rear = { at: [-21.7, 32, 10.7], rot: [0, H, 0], ex: [-20, 0, 6], dir: 0, face: 'inner' }; return o;
 }

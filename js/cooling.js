@@ -62,7 +62,7 @@ function buildFan(parent, id, name, o = {}) {
 
 function buildAIO(root, C) {
   const W = C.cooler, CS = W.brand === 'Corsair', LL = /Galahad/i.test(W.line), core = /Kraken Core/i.test(W.line), look = CS ? 'square' : W.lcd ? 'lcd' : W.brand === 'ARCTIC' ? 'arctic' : /DeepCool|MSI|Thermalright|Fractal|ID-COOLING|Montech|Thermaltake/.test(W.brand) ? 'square' : 'round', BODY = W.tone === 'w' ? cm('fanW', 0xe4e6e9, 0, .45) : M.plastic, INK = W.tone === 'w' ? '#33363b' : '#d9dce0', LED = W.rgb ? M.rgb : M.grey;
-  const a = node(root, 'aio', W.name, { ex: [0, 3, 40], view: [.5, .3, 1] });
+  const a = node(root, 'aio', W.name, { ex: [0, 0, 40], view: [.5, .3, 1] });
   const p = node(a, 'pump', 'Pump head', { at: [MB[0] + C.mobo.cx, 30.45, 1.62], ex: [-6, 0, 3], view: [.75, .45, 1], xview: [1, .4, .55] });
   const part = (k, nm, ex, make) => { const n = node(p, 'pump-' + k, nm, { ex: [0, 0, ex], view: [.7, .5, 1], ...(k === 'trim' ? { info: say('pump-trim', 'The outside of the pump.', 'A thin lead brings power and the speed signal from the motherboard. Swivelling metal collars let the tubes turn without leaking.') } : {}) }), b = new Batch(); make(b, n); b.done(n); return n; };
 

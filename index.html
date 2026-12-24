@@ -201,9 +201,9 @@ async function assemble(first) {
   if (last) C.pwr = last; clearRed();
   for (const s of keys) {
     const [dep, make] = STEPS[s], off = draft && SHOWN[s] && !SHOWN[s](draft), loose = draft && s === 'fans' && !draft.case, k = off ? 'off' : (loose ? 'loose' + !!draft.fans + !!draft.cooler : '') + dep().join('|'); i++; if (built[s]?.k === k) continue; if (first) { await new Promise(r => setTimeout(r)); $('pr').style.width = i / keys.length * 94 + '%'; }
-    if (built[s]) drop(built[s].n); if (off) { built[s] = { k, n: [] }; continue; } const before = new Set(root.kids); make(C); if (s === 'gpu') built.gpuC = C.pwr; let n = root.kids.filter(q => !before.has(q)); if (loose) { const no = n.filter(q => q.id === 'front-bracket' || !(q.id === 'fans-top' && C.lay.top?.rad ? draft.cooler : draft.fans)); drop(no); n = n.filter(q => !no.includes(q)); } built[s] = { k, n }; if (!first && s !== 'case' && s !== 'cables') for (const q of n) q.slide = 1; if (draft && s === 'case') for (const q of n) { q.e = 1; q.eT = 0; }
+    if (built[s]) drop(built[s].n); if (off) { built[s] = { k, n: [] }; continue; } const before = new Set(root.kids); make(C); if (s === 'gpu') built.gpuC = C.pwr; let n = root.kids.filter(q => !before.has(q)); if (loose) { const no = n.filter(q => q.id === 'front-bracket' || !(q.id === 'fans-top' && C.lay.top?.rad ? draft.cooler : draft.fans)); drop(no); n = n.filter(q => !no.includes(q)); } built[s] = { k, n }; if (!first && s !== 'case' && s !== 'cables') for (const q of n) { const g = q.id.replace(/^fans?-/, ''), sig = s === 'fans' ? JSON.stringify([C.lay[g], C.case.id, C.lay[g]?.rad && C.cooler.id]) : ''; if (!sig || built.sig?.[g] !== sig) q.slide = 1; if (sig) (built.sig ||= {})[g] = sig; } if (draft && s === 'case') for (const q of n) { q.e = 1; q.eT = 0; }
   }
-  for (const q of root.kids) { q.hold = waits(q.id) ? .5 : 0; q.rig = draft && PC.nodes.aio && (q.id === 'radiator' || q.id === 'fans-top' && C.lay.top?.rad) ? PC.nodes.aio.ex : null; } // a liquid cooler is one sealed unit, so it moves as one
+  for (const q of root.kids) { q.hold = waits(q.id) ? 1 : 0; q.rig = PC.nodes.aio && (q.id === 'radiator' || q.id === 'fans-top' && C.lay.top?.rad) ? PC.nodes.aio.ex : null; } // a liquid cooler is one sealed unit, so it moves as one
   root.kids.sort((a, c) => order.indexOf(a.id) - order.indexOf(c.id)); root.base.y = -C.case.floor; all = Object.values(PC.nodes); const was = new Set(old); rootG.position.copy(root.base); rootG.updateMatrixWorld(true);
   for (const n of all) if (!was.has(n)) { const inv = n.g.matrixWorld.clone().invert(); boxOf(box, n.g); n.mid = onPart(n.g, box.getCenter(new V3())).applyMatrix4(inv); }
   const K = C.case, lo = (K.sh || K.y0) + 3.5; [[K.F < 9 ? -6 : Math.min(4, K.F - 7), 36, 13], K.F < 9 ? [-12, 18, 15] : [Math.min(16, K.F - 5), 27, 14], [-4, Math.max(11, lo), 13], [-15, 36, 12]].forEach((p, i) => glows[i].l.position.set(p[0], p[1] - K.floor, p[2])); issues = draft ? draftChecks(draft) : checks(C); paintRed(); if (!first && !draft) try { localStorage.setItem('pcbuild', JSON.stringify(build)); } catch { }
@@ -220,13 +220,15 @@ function paintRed() {
 
 /* ---------- state ---------- */
 let sheet = 'half', noteT = 0, eLast = 0, fLast = null, focus = root, tween = null, labelsOn = true, hover = null, fit = null;
+let shut = false; // true while the view is being framed, so doors that are open for a moment do not count
 const eff = n => n.id === 'case' ? Math.max(n.e, root.e) : n.e, effT = n => n.id === 'case' ? Math.max(n.eT, root.eT) : n.eT;
 const pathOf = n => { const p = []; for (let q = n; q; q = q.parent) p.unshift(q); return p; };
-function pose(n, e, p) { n.g.position.copy(n.base); if (n.parent) n.g.position.addScaledVector(n.slide && n.rig || n.ex, n.slide ? Math.max(e, n.slide * .8) : e); if (n.pose) n.g.quaternion.copy(n.rot).slerp(n.pose, p); }
+function pose(n, e, p) { if (n.open && !shut) e = Math.max(e, n.open); n.g.position.copy(n.base); if (n.parent) n.g.position.addScaledVector(n.slide && n.rig || n.ex, n.slide ? Math.max(e, n.slide * .8) : e); if (n.pose) n.g.quaternion.copy(n.rot).slerp(n.pose, p); }
 function applyAll() { for (const n of all) pose(n, n.parent ? eff(n.parent) : 0, n.p); }
 function sphereAt(n, e) { // bounds of the focused part, opened by e, once every animation has settled
+  shut = true;
   for (const q of all) pose(q, q.parent ? (q.parent === n || q.parent.id === 'case' && n === root ? e : effT(q.parent)) : 0, q.pT || 0);
-  rootG.updateMatrixWorld(true); box.makeEmpty(); const t = new THREE.Box3();
+  shut = false; rootG.updateMatrixWorld(true); box.makeEmpty(); const t = new THREE.Box3();
   if (!n.kids.length) boxOf(box, n.g); else for (const k of n.kids) if (!k.only || e > .02) box.union(boxOf(t, k.g));
   if (box.isEmpty()) box.set(new V3(-20, 0, 0), new V3(20, 40, 15)); const s = box.getBoundingSphere(new THREE.Sphere()); const pts = n.kids.length || n !== root ? [] : [box.min.clone(), box.max.clone()]; for (const k of n.kids.length ? n.kids.flatMap(k => k.id === 'case' ? k.kids : k) : [n]) if ((k !== root) && (!k.only || e > .02)) { boxOf(t, k.g); for (let i = 0; i < 8; i++) pts.push(new V3(i & 1 ? t.max.x : t.min.x, i & 2 ? t.max.y : t.min.y, i & 4 ? t.max.z : t.min.z)); }
   return { c: s.center.clone(), r: s.radius, pts };
@@ -291,7 +293,7 @@ function rows() {
 }
 function note(s) { if (!s.length) return; $('note').textContent = s.join(' '); $('note').classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => $('note').classList.remove('on'), 5200); }
 async function change(next) {
-  const id = focus.id, el = document.activeElement?.id, sc = $('panel').scrollTop; build = { ...build, ...next }; const n = settle(build); await assemble(); setHover(null);
+  const id = focus.id, el = document.activeElement?.id, sc = $('panel').scrollTop; build = { ...build, ...next }; const n = settle(build); await assemble(); queue(() => true); setHover(null);
   const f = PC.nodes[id] || root; for (const q of all) q.pT = pathOf(f).includes(q) ? 1 : 0; f.p = f === root ? 0 : 1; if (f !== focus) { if (f.id !== id) focus = root; else { f.e = f.eT = focus.eT; focus = f; } }
   if (focus !== root || !root.eT) flyTo(focus !== root); else measure(cam.position.clone().sub(ctl.target).normalize()); paintRed(); ui(); show(); $('panel').scrollTop = sc; if (el) $(el)?.focus({ preventScroll: true }); note(n);
 }
@@ -424,8 +426,8 @@ const slotOf = k => SLOTS.find(s => s[0] === k), dname = k => DNAME[k] || slotOf
 function kept() { try { const s = JSON.parse(localStorage.getItem('pcdraft')) || {}, o = {}; for (const k of DROWS) if (typeof s[k] === 'string' && !/^(none|stock)$/.test(s[k]) && Object.hasOwn(CAT[slotOf(k)[2]], s[k])) o[k] = s[k]; for (const k of Object.keys(o)) if (draftLock(k, o[k], o)) delete o[k]; return o; } catch { return {}; } }
 function openDraft(d) { draft = d; root.e = root.eT = 0; document.body.classList.add('drafting'); draftModel(true); drawDraft(); $('start').scrollTop = 0; $('sq').focus({ preventScroll: true }); }
 function draftModel(fresh) {
-  const had = !fresh && root.kids.length, dir = cam.position.clone().sub(ctl.target).normalize(), old = new Map(root.kids.map(n => [n, n.hold])); assemble(); setHover(null); let i = 0;
-  for (const n of root.kids) { n.sv = 0; n.wait = !n.hold && n.slide && (!old.has(n) || old.get(n)) ? n.rig ? -1 : .12 + .16 * i++ : 0; } for (const n of root.kids) if (n.wait < 0) n.wait = PC.nodes.aio.wait;
+  const had = !fresh && root.kids.length, dir = cam.position.clone().sub(ctl.target).normalize(), old = new Map(root.kids.map(n => [n, n.hold])); assemble(); setHover(null);
+  queue(n => !old.has(n) || old.get(n));
   document.body.classList.toggle('bare', !root.kids.length); show(); flyTo(!had, had ? dir : null); if (!draft.case && root.kids.length) floor.position.y = Math.min(...fit.a.pts.map(p => p.y));
 }
 function draftSet(k, id) {
@@ -510,17 +512,34 @@ new ResizeObserver(() => { size(); if (fit && !down) flyTo(true, (tween ? tween.
 
 /* ---------- loop ---------- */
 let last = performance.now(), slow = 0, seen = 0, skip = 0, level = 0; const col = new THREE.Color();
+/* Building order, as on a workbench: power supply and board first, then the chip and memory, then the cooler as one sealed unit, then the card.
+   The next step starts only when the last one has clicked in, so nothing passes through anything. */
+const STAGE = [/^(mobo|psu)/, /^(cpu|ram|ssd|drive)/, /^(fan-rear|fans-(side|front|bottom|top))/, /^(aio|cooler|radiator)/, /^gpu/];
+function queue(fresh) {
+  const HOME = draft ? .72 : .42, late = draft && root.kids.some(n => n.id === 'case' && n.e > .5) ? .45 : 0;
+  /* swapping a part that sits under others: those lift off first and go back on after it */
+  const isNew = r => root.kids.some(n => !n.hold && n.slide && fresh(n) && r.test(n.id)), lift = isNew(/^mobo/) ? /^(cpu|ram|ssd|aio|cooler|radiator|gpu)/ : isNew(/^(cpu|ram)/) ? /^(aio|cooler|radiator)/ : isNew(/^ssd/) ? /^gpu/ : null; let up = 0; for (const n of root.kids) { n.up = 0; if (lift && !n.hold && !n.slide && (lift.test(n.id) || n.rig && lift.test('aio'))) n.up = up = 1; }
+  const go = root.kids.filter(n => !n.hold && (n.slide && fresh(n) || n.up)), at = n => n.rig ? 3 : Math.max(0, STAGE.findIndex(r => r.test(n.id))), used = [...new Set(go.map(at))].sort(); for (const n of root.kids) n.sv = n.wait = 0;
+  for (const n of go) { const s = at(n), peers = go.filter(q => at(q) === s && !q.rig); n.wait = .3 + late + (up ? .3 : 0) + used.indexOf(s) * HOME + (s === 3 ? 0 : Math.max(0, peers.indexOf(n)) * .05); }
+}
+/* Panels a part has to come through stand open until it is in. */
+function doors(dt) {
+  const K = PC.nodes.case; if (!K) return; const go = root.kids.filter(n => (n.slide || n.up) && !n.hold), has = r => go.some(n => r.test(n.id) && !(n.rig && r.test('fans-top'))), dual = C.case.type === 'dual', wide = root.kids.some(n => n.slide && n.hold) ? 2.4 : 1, want = { glass: (go.length > 0 || wide > 1) && wide, skirt: go.length > 0 || wide > 1, front: has(/^fans-(front|side)/), strip: has(/^fans-(front|side)/), top: has(/^fans-top/), rear: has(/^fan-rear/), right: dual && has(/^(psu|drive)/), shroud: !dual && has(/^(psu|drive|fans-bottom)/) };
+  for (const n of K.kids) { const t = +want[n.id.slice(5)] || 0, o = n.open || 0; if (o === t) continue; n.open = still || Math.abs(t - o) < .004 ? t : o + (t - o) * (1 - Math.exp(-dt * (t ? 11 : 7))); }
+}
 /* a part drifts to its waiting place, or speeds up and clicks home */
 let clickT = 0;
 function snap(n, dt) {
+  if (n.up) { n.slide = still ? 0 : Math.min(1, (n.slide || 0) + dt * 4.5); if (still || n.slide === 1) n.up = 0; return; }
   const to = n.hold || 0, d = to - (n.slide || 0); if (!d) { n.sv = 0; return; } if (still) { n.slide = to; return; } if (n.wait > 0) { n.wait -= dt; return; }
   if (to) { n.slide = Math.abs(d) < .004 ? to : n.slide + d * (1 - Math.exp(-dt * 6)); return; }
-  n.sv = (n.sv || .3) + dt * 5; n.slide -= n.sv * dt; if (n.slide <= 0) { n.slide = n.sv = 0; if (draft) { outline.selectedObjects = [n.g]; clearTimeout(clickT); clickT = setTimeout(() => { outline.selectedObjects = hover ? [hover.g] : []; }, 190); } }
+  n.sv = (n.sv || .3) + dt * (draft ? 5 : 14); n.slide -= n.sv * dt; if (n.slide <= 0) { n.slide = n.sv = 0; if (draft) { outline.selectedObjects = [n.g]; clearTimeout(clickT); clickT = setTimeout(() => { outline.selectedObjects = hover ? [hover.g] : []; }, 190); } }
 }
 function frame(now) {
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; const k = still ? 1 : 1 - Math.exp(-dt * 6);
   let opening = false;
-  for (const n of all) { if (draft || n.sv) snap(n, dt); else if (n.slide) { n.slide = still || n.slide < .004 ? 0 : n.slide * (1 - k * .8); } const a = Math.abs(n.eT - n.e); if (a > .0005) { n.e += (n.eT - n.e) * k; opening = true; } else n.e = n.eT; const t = n.pT || 0; n.p += (t - n.p) * k; if (Math.abs(t - n.p) < .0005) n.p = t; }
+  doors(dt);
+  for (const n of all) { snap(n, dt); const a = Math.abs(n.eT - n.e); if (a > .0005) { n.e += (n.eT - n.e) * k; opening = true; } else n.e = n.eT; const t = n.pT || 0; n.p += (t - n.p) * k; if (Math.abs(t - n.p) < .0005) n.p = t; }
   applyAll(); if (opening || focus !== fLast) show();
   if (!still) PC.rgb.uT.value += dt;
   for (const s of PC.spin) { let e = 0; for (let q = s.n; q; q = q.parent) e = Math.max(e, q.e); if (!still) s.g.rotation[s.ax || 'z'] += dt * s.v * Math.max(0, 1 - e * 1.6); }

@@ -2,7 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>3D PC builder</title>
 <meta name="claude:search" content="Interactive 3D PC builder with thousands of real parts: graphics cards from ASUS, MSI, Gigabyte, Zotac, Sapphire, XFX and others, from GTX 960 and RX 480 to RTX 5090, processors from Core i5-4460, FX and first Ryzen to Core Ultra 9 and Ryzen 9000, motherboards, DDR3, DDR4 and DDR5 memory, coolers, power supplies, drives and branded cases such as Lian Li O11, NZXT H9, Fractal North, HYTE Y70 and Corsair FRAME 4000D. Every part shows a price with its source. The 3D PC rebuilds itself, checks sockets, memory, size and power, and shows parts that do not fit in red. Checks live prices for the build when opened. Any part can be taken apart, down to chip cores and transistors.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b191c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b191c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ff9db0' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ff9db0'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#121113;--panel:#1b191c;--line:#39343a;--ink:#f6f1f2;--dim:#b9afb4;--pink:#ff9db0}
@@ -27,7 +29,8 @@ nav i{color:#6d646a;font-style:normal}
 #labels button:hover,#labels button.on{background:var(--pink);color:#1d1015}
 #tip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;background:var(--pink);color:#1d1015;font-weight:600;font-size:14px;padding:4px 10px;border-radius:4px;white-space:nowrap;visibility:hidden}
 #bar{position:absolute;left:0;right:0;bottom:16px;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px;pointer-events:none}
-#bar>div{display:flex;align-items:center;background:var(--panel);border-radius:8px;pointer-events:auto;padding:0 4px}
+#bar>div,#opts>div{display:flex;align-items:center;background:var(--panel);border-radius:8px;pointer-events:auto;padding:0 4px}
+#bar>#opts{display:contents}#vb,#grab{display:none}
 #take{background:var(--pink);color:#1d1015;font-weight:700;min-width:126px;margin:4px 0}#take:hover{background:#ffb9c6}
 input[type=range]{width:min(210px,30vw);margin:0 14px;height:44px;accent-color:var(--pink);cursor:pointer}
 .sw{padding:0 6px}.sw span{display:block;width:22px;height:22px;border-radius:50%}
@@ -52,26 +55,54 @@ select,#pq{width:100%;height:44px;font:inherit;font-size:16px;color:var(--ink);b
 .pick{width:100%;background:#26232a;border:1px solid var(--line);padding:9px 12px;text-align:left;height:auto}.pick,#pl button{display:flex;justify-content:space-between;align-items:center;gap:12px;line-height:1.3}.pick:hover{background:#322e36}.pick b,#pl b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.pick small,#pl small{display:block;color:var(--dim);font-size:13.5px}em{font-style:normal;font-weight:700;flex:none;font-variant-numeric:tabular-nums;text-align:right}em i{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--dim)}.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px}.chk input{width:18px;height:18px;accent-color:var(--pink)}
 #bill{margin:22px 0 26px;padding-top:18px;border-top:1px solid var(--line)}#bill p{margin:0}#sum{font-size:30px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums}#sumn,#bmsg{color:var(--dim);font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}#get{background:var(--pink);color:#1d1015;font-weight:700}#get:hover{background:#ffb9c6}button:disabled{opacity:.6;cursor:default}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:600}summary::before{content:'+';width:18px;color:var(--pink)}details[open] summary::before{content:'\2212'}#lines>div{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}#lines>div>div{display:flex;justify-content:space-between;gap:12px}#lines span{font-weight:700;flex:none}#lines a{display:inline-block;padding:5px 10px 5px 0}a{color:var(--pink)}#credit{color:var(--dim);font-size:13px;margin:26px 0 0}
 dialog{width:min(760px,calc(100vw - 24px));height:min(820px,calc(100dvh - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0;overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0b0a0cb8}dialog header,#pbar{display:flex;justify-content:space-between;align-items:center}dialog header{padding:14px 10px 6px 20px}dialog header h2{font-size:22px;margin:0}#pfil{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;padding:0 20px}#pfil label{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:36px;font-size:15px}#pfil input[type=checkbox]{width:18px;height:18px;accent-color:var(--pink)}#pbar{padding:0 12px 4px 20px;color:var(--dim);font-size:14.5px;min-height:44px}#pbar button{color:var(--pink)}#pl{flex:1;overflow-y:auto;margin:0;padding:0 10px 14px}#pl button{height:auto;padding:9px 12px;border-radius:6px}#pl button:hover:not(:disabled){background:#322e36;color:var(--ink)}#pl button[aria-current]{box-shadow:inset 0 0 0 1.5px var(--pink)}#pl button:disabled b{color:var(--dim)}#pl .no{color:#ff9a90}#pl button:hover small{color:var(--dim)}#pl button:hover .no{color:#ff9a90}#pl p{padding:12px}
-@media(max-width:560px){#pfil{grid-template-columns:1fr 1fr;padding:0 12px}#pq{grid-column:1/-1}}
 .row.bad .pick{border-color:#ff5a4f;box-shadow:0 0 0 1px #ff5a4f}
 #note{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:4;background:#f6f1f2;color:#1d1015;padding:9px 14px;border-radius:6px;font-size:15px;max-width:min(560px,92%);opacity:0;transition:opacity .3s;pointer-events:none}#note.on{opacity:1}
 #load{position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;background:var(--bg);transition:opacity .6s;padding:20px}
 #load p{margin:0 0 12px;font-size:18px}#load b{display:block;height:4px;width:220px;background:var(--line);border-radius:2px;overflow:hidden;margin:auto}#load b i{display:block;height:100%;width:4%;background:var(--pink)}
-@media(max-width:820px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:58dvh 42dvh}main,aside{height:100%}aside{padding:18px 18px 28px}h1{font-size:32px}#bar{bottom:8px;gap:6px}input[type=range]{margin:0 8px;width:24vw}#take{min-width:112px}#lab{display:none}.tg,#reset{padding:0 9px}.sw{padding:0 5px}}
+/* small screens: one row of controls, the rest behind "View"; full-screen part picker */
+@media(max-width:820px),(max-height:500px){
+body{grid-template-columns:minmax(0,1fr) min(320px,44vw);overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+aside{padding:16px calc(16px + env(safe-area-inset-right)) 28px 16px;overscroll-behavior:contain}h1{font-size:28px}
+#bar{bottom:10px;gap:8px;flex-wrap:nowrap;padding:0 12px 0 calc(12px + env(safe-area-inset-left));user-select:none;-webkit-user-select:none}
+#apart{flex:0 1 420px}#apart input{flex:1;width:0;margin:0 12px}#take{min-width:112px;flex:none}
+#vb{display:block;pointer-events:auto;background:var(--panel);border-radius:8px;min-height:52px;font-weight:600;flex:none}#vb[aria-expanded=true]{background:#3b353d}
+#bar>#opts{display:none;position:absolute;right:12px;bottom:calc(100% + 8px);flex-direction:column;align-items:stretch;padding:6px;box-shadow:0 8px 28px #0008}#bar>#opts.open{display:flex}
+#opts>div{padding:0;justify-content:space-between}#lab{display:none}#opts .tg,#reset{flex:1;white-space:nowrap}.sw{padding:0 11px}.sw span{width:26px;height:26px}
+nav{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left))}nav i,nav button{display:none}nav button:nth-last-of-type(2){display:block;background:var(--panel);color:var(--ink);font-weight:600;padding:0 14px 0 10px;border-radius:8px}nav button:nth-last-of-type(2)::before{content:'\2039';color:var(--pink);font-size:22px;line-height:1;margin-right:8px}
+#presets{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}#presets::-webkit-scrollbar{display:none}#presets button{flex:none;min-height:44px}
+.row div button{min-height:40px;padding:0 10px;margin-right:-10px}.pick{min-height:60px}
+dialog{width:100%;max-width:none;height:var(--vh,100dvh);max-height:none;margin:var(--vt,0) 0 0;border:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+dialog header{padding:6px 4px 4px 16px}dialog header h2{font-size:20px}#pfil{grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px}#pq{grid-column:1/-1}#pfil label{min-height:44px}#pbar{padding:0 4px 0 16px}#pbar:not(:has(#pg:not([style*=none]))){min-height:28px}
+#pfil select{padding:0 4px}#note{left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));transform:none;max-width:none;font-size:14px;line-height:1.4}
+#pl{overscroll-behavior:contain;padding:0 4px calc(14px + env(safe-area-inset-bottom))}#pl button{min-height:60px}}
+@media(max-height:500px){dialog[open]{display:block;overflow-y:auto}#pl{overflow:visible}#pfil{grid-template-columns:2fr 1fr 1fr 1fr}#pq{grid-column:auto}}
+@media(hover:none){li button:not(.on):hover{background:none;color:inherit}li button:not(.on):hover small{color:var(--dim)}#pl button:active,.pick:active,#kids button:active{background:#3b353d}}
+/* upright phones and tablets: the panel is a sheet that drags over the model */
+@media(max-width:820px) and (orientation:portrait){
+body{display:block;--pk:calc(70px + env(safe-area-inset-bottom));--sh:46dvh}body[data-sheet=peek]{--sh:var(--pk)}
+main{height:calc(100dvh - var(--sh) + 14px);transition:height 0s .22s}body[data-sheet=peek] main{transition-delay:0s}body[data-sheet=full] main{height:calc(54dvh + 14px)}
+#bar{bottom:24px}
+aside{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--sh);padding:0 16px calc(28px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;box-shadow:0 -6px 24px #0006;transition:height .22s ease-out}
+body[data-sheet=full] aside{height:calc(100dvh - 56px - env(safe-area-inset-top))}body[data-sheet=peek] aside{overflow:hidden}aside.drag{transition:none}
+#grab{display:flex;position:sticky;top:0;z-index:2;width:calc(100% + 32px);margin:0 -16px 8px;height:70px;padding:14px 18px 6px;background:var(--panel);border-radius:14px 14px 0 0;align-items:center;justify-content:space-between;gap:12px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none}
+#grab:hover{background:var(--panel)}#grab:focus-visible{outline-offset:-3px}#grab::before{content:'';position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#6d646a}
+#grab b{font-size:22px;font-weight:750;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grab small{font-size:14.5px;color:var(--dim);flex:none}#grab small.no{color:#ff9a90;font-weight:600}
+#name{display:none}}
+@media(prefers-reduced-motion:reduce){aside{transition:none!important}}
 @media(prefers-reduced-motion:reduce){#load{transition:none}}
 </style></head><body>
 <main>
-<canvas id="c" tabindex="0" aria-label="3D model of a gaming PC. Drag to turn it, scroll to zoom, click a part to open it. All parts are also listed beside the model."></canvas>
+<canvas id="c" tabindex="0" aria-label="3D model of a gaming PC. Drag to turn it, scroll or pinch to zoom, press a part to open it. All parts are also listed in the panel."></canvas>
 <nav id="crumbs" aria-label="Where you are"></nav>
 <div id="labels"></div><div id="note" role="status"></div><div id="tip"></div>
 <div id="bar">
 <div id="apart"><button id="take">Take apart</button><input id="ex" type="range" min="0" max="100" value="0" aria-label="How far apart"></div>
-<div id="sws" role="group" aria-label="Lighting colour"></div>
-<div><button id="lab" class="tg" aria-pressed="true">Labels</button><button id="glass" class="tg" aria-pressed="true">Glass</button><button id="reset">Reset view</button></div>
+<div id="opts"><div id="sws" role="group" aria-label="Lighting colour"></div>
+<div><button id="lab" class="tg" aria-pressed="true">Labels</button><button id="glass" class="tg" aria-pressed="true">Glass</button><button id="reset">Reset view</button></div></div><button id="vb" aria-expanded="false" aria-controls="opts">View</button>
 </div>
 <div id="load"><p id="msg">Building your PC</p><b><i id="pr"></i></b></div>
 </main>
-<aside id="panel"><h1 id="name">PC builder</h1><div id="checks"></div><p id="lead"></p><p id="text"></p><div id="presets"></div><div id="rows"></div><section id="bill"><h2>Price</h2><p id="sum"></p><p id="sumn"></p><div class="two"><button id="get">Check live prices</button><select id="region" aria-label="Where you shop"></select></div><p id="bmsg" role="status"></p><label class="chk" id="autol"><input id="auto" type="checkbox"> Check live prices each time I open this</label><details><summary>Prices and shop links by part</summary><div id="lines"></div></details></section><dl id="specs"></dl><h2 id="kh"></h2><ul id="kids"></ul><p id="credit">Part data from <a href="https://github.com/buildcores/buildcores-open-db" target="_blank" rel="noopener">BuildCores OpenDB</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, snapshot of 23 December 2026, shortened and filtered. Store prices from <a href="https://github.com/pricify-ai/pc-hardware-prices" target="_blank" rel="noopener">Pricify (pricify.ai)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, shortened, and from the shops named beside each part. Used prices are typical sale prices from <a href="https://gpusold.com/prices" target="_blank" rel="noopener">GPU Sold</a> and <a href="https://www.getpcparts.com/market-prices" target="_blank" rel="noopener">GetPCParts</a>. Parts with no known price are left out. 3D models are drawn from listed sizes and simplified. Not linked to any brand shown.</p></aside>
+<aside id="panel"><button id="grab" aria-expanded="false" aria-label="Parts and price panel. Press the up and down arrow keys to resize it."><b></b><small></small></button><h1 id="name">PC builder</h1><div id="checks"></div><p id="lead"></p><p id="text"></p><div id="presets"></div><div id="rows"></div><section id="bill"><h2>Price</h2><p id="sum"></p><p id="sumn"></p><div class="two"><button id="get">Check live prices</button><select id="region" aria-label="Where you shop"></select></div><p id="bmsg" role="status"></p><label class="chk" id="autol"><input id="auto" type="checkbox"> Check live prices each time I open this</label><details><summary>Prices and shop links by part</summary><div id="lines"></div></details></section><dl id="specs"></dl><h2 id="kh"></h2><ul id="kids"></ul><p id="credit">Part data from <a href="https://github.com/buildcores/buildcores-open-db" target="_blank" rel="noopener">BuildCores OpenDB</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, snapshot of 23 December 2026, shortened and filtered. Store prices from <a href="https://github.com/pricify-ai/pc-hardware-prices" target="_blank" rel="noopener">Pricify (pricify.ai)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, shortened, and from the shops named beside each part. Used prices are typical sale prices from <a href="https://gpusold.com/prices" target="_blank" rel="noopener">GPU Sold</a> and <a href="https://www.getpcparts.com/market-prices" target="_blank" rel="noopener">GetPCParts</a>. Parts with no known price are left out. 3D models are drawn from listed sizes and simplified. Not linked to any brand shown.</p></aside>
 <dialog id="pick" aria-labelledby="pt"><header><h2 id="pt"></h2><button id="px">Close</button></header><div id="pfil"><input id="pq" type="search" placeholder="Search name, size or colour" aria-label="Search parts" autocomplete="off"><select id="pb" aria-label="Brand"></select><select id="pa" aria-label="Age"><option value="">Any age</option><option value="n">Current</option><option value="o">Older</option></select><select id="ps" aria-label="Sort"></select><label><input id="pf" type="checkbox"> Only parts that fit</label></div><div id="pbar"><span id="pc" role="status"></span><button id="pg"></button></div><ul id="pl"></ul></dialog>
 
 <script src="js/parts.js"></script><script src="js/pricelist.js"></script><script src="js/catalog.js"></script><script src="js/kit.js"></script><script src="js/cooling.js"></script><script src="js/gpu.js"></script><script src="js/board.js"></script><script src="js/power.js"></script><script src="js/info.js"></script><script src="js/chips.js"></script><script src="js/variants.js"></script><script src="js/cards.js"></script><script src="js/cases.js"></script><script src="js/prices.js"></script>
@@ -90,6 +121,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 window.THREE = THREE; window.MERGE = l => mergeGeometries(l, false);
 const $ = i => document.getElementById(i), PC = window.PC, M = PC.M, V3 = THREE.Vector3;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, main = document.querySelector('main'), cv = $('c');
+const small = matchMedia('(max-width:820px),(max-height:500px)'), upright = matchMedia('(max-width:820px) and (orientation:portrait)'), touch = matchMedia('(pointer:coarse)').matches;
 
 /* ---------- renderer and studio ---------- */
 const R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
@@ -106,7 +138,7 @@ initMaterials();
 }
 const bgc = { a: '#5d545b', b: '#1e1a1d' };
 scene.background = (() => { const t = canvas(512, 512, (c, w, h) => { const g = c.createRadialGradient(w * .5, h * .46, 10, w * .5, h * .5, w * .72); g.addColorStop(0, bgc.a); g.addColorStop(1, bgc.b); c.fillStyle = g; c.fillRect(0, 0, w, h); const r = rng(2), d = c.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const n = r() * 3 - 1.5; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } c.putImageData(d, 0, 0); }); return t; })();
-const key = new THREE.DirectionalLight(0xfff4ea, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 4; scene.add(key, key.target);
+const key = new THREE.DirectionalLight(0xfff4ea, 3); key.castShadow = true; key.shadow.mapSize.setScalar(touch ? 1024 : 2048); key.shadow.radius = 4; scene.add(key, key.target);
 const rim = new THREE.DirectionalLight(0xcfe0ff, 1.2); scene.add(rim, rim.target);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(170, 96), new THREE.MeshStandardMaterial({ color: 0x141113, roughness: .62, metalness: 0, envMapIntensity: .45, transparent: true, alphaMap: canvas(512, 512, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, w * .1, w / 2, w / 2, w / 2); for (let i = 0; i <= 10; i++) { const v = Math.round(255 * (1 - i / 10) ** 2.2); g.addColorStop(i / 10, `rgb(${v},${v},${v})`); } c.fillStyle = g; c.fillRect(0, 0, w, w); }, { data: true }) }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -161,7 +193,7 @@ function paintRed() {
 }
 
 /* ---------- state ---------- */
-let noteT = 0, eLast = 0, fLast = null, focus = root, tween = null, labelsOn = true, hover = null, fit = null;
+let sheet = 'half', noteT = 0, eLast = 0, fLast = null, focus = root, tween = null, labelsOn = true, hover = null, fit = null;
 const eff = n => n.id === 'case' ? Math.max(n.e, root.e) : n.e, effT = n => n.id === 'case' ? Math.max(n.eT, root.eT) : n.eT;
 const pathOf = n => { const p = []; for (let q = n; q; q = q.parent) p.unshift(q); return p; };
 function pose(n, e, p) { n.g.position.copy(n.base); if (n.parent) n.g.position.addScaledVector(n.ex, n.slide ? Math.max(e, n.slide * .8) : e); if (n.pose) n.g.quaternion.copy(n.rot).slerp(n.pose, p); }
@@ -177,22 +209,22 @@ function measure(v) { const sl = all.filter(n => n.slide).map(n => [n, n.slide])
 const at = e => ({ c: fit.a.c.clone().lerp(fit.b.c, e), r: fit.a.r + (fit.b.r - fit.a.r) * e, d: fit.a.d + (fit.b.d - fit.a.d) * e });
 function frameFor(f, v, open) { // smallest distance at which every corner is inside the clear part of the stage; also centres it
   const z = v, x = new V3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), tv = Math.tan(cam.fov * Math.PI / 360), W = main.clientWidth, Hh = main.clientHeight;
-  const kx = tv * cam.aspect * (open && labelsOn && W > 620 ? 1 - 330 / W : .86), low = $('bar').offsetHeight + 30, ky = tv * Math.max(.4, 1 - (low + 62) / Hh); let d = 0;
+  const kx = tv * cam.aspect * (open && labelsOn && W > 620 ? 1 - 330 / W : small.matches ? .93 : .86), low = $('bar').offsetHeight + (upright.matches ? 38 : 30), top = !small.matches ? 62 : focus === root ? 22 : 58, ky = tv * Math.max(.4, 1 - (low + top) / Hh); let d = 0;
   for (let i = 0; i < 4; i++) {
     let a = 1e9, b = -1e9, c = 1e9, e = -1e9; d = 0; const q = f.pts.map(p => { const o = p.clone().sub(f.c); return [o.dot(x), o.dot(y), o.dot(z)]; });
     for (const [X, Y, Z] of q) d = Math.max(d, Math.abs(X) / kx + Z, Math.abs(Y) / ky + Z);
     for (const [X, Y, Z] of q) { const u = X / (d - Z), w = Y / (d - Z); a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, w); e = Math.max(e, w); }
     f.c.addScaledVector(x, (a + b) / 2 * d).addScaledVector(y, (c + e) / 2 * d);
   }
-  f.d = d; f.c.addScaledVector(y, -d * tv * (low - 62) / Hh);
+  f.d = d; f.c.addScaledVector(y, -d * tv * (low - top) / Hh);
 }
 function lights(c, r) {
   key.position.copy(c).add(tmp.set(.75, 1.5, 1.15).multiplyScalar(r * 2)); key.target.position.copy(c); rim.position.copy(c).add(tmp.set(-1.2, .8, -1.3).multiplyScalar(r * 2)); rim.target.position.copy(c);
   const s = key.shadow, k = s.camera; k.left = k.bottom = -r * 1.25; k.right = k.top = r * 1.25; k.near = r * .3; k.far = r * 7; k.updateProjectionMatrix(); s.bias = -.0004; s.normalBias = r * .0012;
 }
-function flyTo(instant) {
-  const v = new V3(...(focus.eT > .5 && focus.xview || focus.view || [.5, .35, 1])).normalize(); measure(v); const { c, d } = at(focus.eT);
-  const to = c.clone().addScaledVector(v, d); lights(at(1).c.lerp(c, .5), Math.max(fit.a.r, fit.b.r)); gtao.updateGtaoMaterial({ radius: fit.a.r * .06, distanceExponent: 1.4, thickness: fit.a.r * .06, scale: 1.25, samples: 16 });
+function flyTo(instant, dir) {
+  const v = dir || new V3(...(focus.eT > .5 && focus.xview || focus.view || [.5, .35, 1])).normalize(); measure(v); const { c, d } = at(focus.eT);
+  const to = c.clone().addScaledVector(v, d); lights(at(1).c.lerp(c, .5), Math.max(fit.a.r, fit.b.r)); gtao.updateGtaoMaterial({ radius: fit.a.r * .06, distanceExponent: 1.4, thickness: fit.a.r * .06, scale: 1.25, samples: touch ? 8 : 16 });
   ctl.minDistance = fit.a.r * .25; ctl.maxDistance = Math.max(fit.a.d, fit.b.d) * 2;
   if (instant || still) { for (const n of all) { n.e = n.eT; n.p = n.pT || 0; } eLast = focus.e; cam.position.copy(to); ctl.target.copy(c); tween = null; clip(); show(); }
   else { ctl.minDistance = 0; tween = { t: 0, p0: cam.position.clone(), q0: ctl.target.clone(), p1: to, q1: c, e: focus.eT }; }
@@ -208,8 +240,8 @@ function go(n, o = {}) {
   if (!n) return; const old = focus; focus = n; hover = null; outline.selectedObjects = [];
   const path = pathOf(n); for (const q of all) { q.pT = path.includes(q) ? 1 : 0; if (!path.includes(q)) { q.eT = 0; if (!pathOf(old).includes(q)) q.e = 0; } }
   if (n !== root && old === root) root.eBefore = root.eT;
-  n.p = n === root ? 0 : n.p; paintRed(); ui(); flyTo(o.instant); show();
-  const h = n === root ? '' : '#' + n.id; if (location.hash !== h) try { history.replaceState(null, '', h || location.pathname + location.search); } catch { if (h) location.hash = h; }
+  n.p = n === root ? 0 : n.p; if (sheet === 'full') setSheet('half'); paintRed(); ui(); flyTo(o.instant); show();
+  const h = n === root ? '' : '#' + n.id; if (location.hash !== h) try { history[o.instant ? 'replaceState' : 'pushState'](null, '', h || location.pathname + location.search); } catch { if (h) location.hash = h; }
 }
 
 /* ---------- panel, trail and controls ---------- */
@@ -227,7 +259,7 @@ function rows() {
     const id = cat === 'm2' ? 'ssd-' + (i + 1) : k === 'd1' ? 'drive-1' : k === 'd2' ? (CAT.drive[build.d1].tb ? 'drive-2' : 'drive-1') : k === 'cooler' ? C.cooler.k === 'aio' ? 'aio' : 'cooler' : k === 'design' ? '' : k, has = focus === root && id && PC.nodes[id] && !(cat === 'drive' && !CAT.drive[build[k]].tb), isBad = bad.has(id) || k === 'cooler' && bad.has('radiator') || k === 'design' && bad.has('gpu');
     return `<div class="row${isBad ? ' bad' : ''}"><div><label>${label}${cat === 'm2' ? ' (PCIe ' + C.mobo.m2[i] + '.0)' : ''}</label>${has ? `<button data-id="${id}" aria-label="Inspect ${label}">Inspect</button>` : ''}</div><button class="pick" id="s-${k}" data-slot="${k}" aria-haspopup="dialog"><span><b>${esc(o.name)}</b><small>${esc(specOf(cat, o))}</small></span>${tag(cat, o)}</button></div>`;
   }).join('');
-  bill(); const nb = issues.filter(x => x.lvl === 'bad').length;
+  bill(); const nb = issues.filter(x => x.lvl === 'bad').length, nw = issues.length - nb, [gb, gs] = $('grab').children; gb.textContent = focus === root ? $('sum').textContent : focus.name; gs.textContent = focus !== root ? '' : nb ? nb + (nb > 1 ? ' problems' : ' problem') : 'Everything fits' + (nw ? nw > 1 ? `, ${nw} notes` : ', 1 note' : ''); gs.className = nb ? 'no' : '';
   $('checks').innerHTML = [...issues].sort((a, c) => (a.lvl === 'warn') - (c.lvl === 'warn')).map(x => `<button class="${x.lvl}" data-look="${x.part}">${x.text}</button>`).join('') + (nb ? '' : `<p>Everything fits. This build can draw about ${C.load} W and the supply gives ${C.psu.w} W.</p>`);
 }
 function note(s) { if (!s.length) return; $('note').textContent = s.join(' '); $('note').classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => $('note').classList.remove('on'), 5200); }
@@ -270,7 +302,7 @@ $('auto').onchange = e => { PRICE.auto = e.target.checked; savePrices(); if (PRI
 $('region').innerHTML = Object.entries(REGIONS).map(([k, r]) => `<option value="${k}">${r[0]} (${r[1]})</option>`).join(''); $('region').value = PRICE.region; $('region').onchange = e => { PRICE.region = e.target.value; PRICE.failed = {}; billMsg = ''; savePrices(); refresh(); };
 $('get').onclick = () => lookup(priced()); $('pg').onclick = () => lookup(P.list.filter(o => o.brand).slice(0, 8).map(o => ({ cat: P.cat, o })));
 $('presets').innerHTML = Object.keys(PRESETS).map(p => `<button>${p}</button>`).join(''); $('presets').addEventListener('click', e => { if (PRESETS[e.target.textContent]) change({ ...PRESETS[e.target.textContent] }); });
-$('checks').addEventListener('click', e => { const q = e.target.closest('[data-look]'); if (!q) return; root.eT = 0; slider(); const v = root.view; root.view = { gpu: [1, .25, .75], radiator: [.9, .5, .8], cooler: [.5, .25, 1], psu: [.8, .2, 1] }[q.dataset.look] || v; flyTo(); root.view = v; });
+$('checks').addEventListener('click', e => { const q = e.target.closest('[data-look]'); if (!q) return; if (sheet === 'full') setSheet('half'); root.eT = 0; slider(); const v = root.view; root.view = { gpu: [1, .25, .75], radiator: [.9, .5, .8], cooler: [.5, .25, 1], psu: [.8, .2, 1] }[q.dataset.look] || v; flyTo(); root.view = v; });
 function ui() {
   const [lead, text, specs] = INFO[focus.info] || ['', '', []]; const top = focus === root; $('name').textContent = top ? 'PC builder' : focus.name; $('presets').style.display = $('checks').style.display = top ? '' : 'none'; $('lead').style.display = $('text').style.display = top ? 'none' : ''; rows(); $('lead').textContent = lead; $('text').textContent = text;
   $('specs').innerHTML = (focus === root ? [] : specs).map(s => `<dt>${s[0]}</dt><dd>${s[1]}</dd>`).join('');
@@ -288,6 +320,19 @@ toggle('lab', v => { labelsOn = v; $('labels').style.display = v ? '' : 'none'; 
 const SW = [['Rainbow', 0, 0, 0, 'conic-gradient(#ff4d5e,#ffd84d,#4dff88,#4dc3ff,#c44dff,#ff4d5e)'], ['Ice', 1, '#00b7ff', '#1a4bff', '#26a0ff'], ['Sunset', 1, '#ff2f6e', '#ff8a1f', 'linear-gradient(135deg,#ff2f6e,#ff8a1f)'], ['White', 1, '#fff2e6', '#eaf2ff', '#fff'], ['Off', 1, '#000000', '#000000', '#000;border:1px solid #777']];
 $('sws').innerHTML = SW.map((s, i) => `<button class="sw" title="${s[0]}" aria-label="${s[0]} lighting" aria-pressed="${!i}"><span style="background:${s[4]}"></span></button>`).join('');
 [...$('sws').children].forEach((b, i) => b.onclick = () => { [...$('sws').children].forEach(q => q.setAttribute('aria-pressed', q === b)); PC.rgb.uM.value = SW[i][1]; if (SW[i][1]) { PC.rgb.uA.value.set(SW[i][2]); PC.rgb.uB.value.set(SW[i][3]); } });
+
+/* ---------- phone sheet: drag the handle, tap it, or use the arrow keys ---------- */
+function setSheet(v) { sheet = document.body.dataset.sheet = v; $('grab').setAttribute('aria-expanded', v !== 'peek'); if (v === 'peek') $('panel').scrollTop = 0; }
+{ const g = $('grab'), p = $('panel'), S = ['peek', 'half', 'full']; let d = null, dragged = false;
+  const end = e => { if (!d) return; const h = p.offsetHeight, H = innerHeight, v = e.timeStamp - d.t > 90 ? 0 : d.v; p.classList.remove('drag'); p.style.height = ''; if (d.on && e.type === 'pointerup') { dragged = true; setTimeout(() => dragged = false); setSheet(Math.abs(v) > .45 ? v > 0 ? h > H * .46 ? 'full' : 'half' : h < H * .46 ? 'peek' : 'half' : h < H * .27 ? 'peek' : h < H * .68 ? 'half' : 'full'); } d = null; };
+  g.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button) return; d = { y: e.clientY, h: p.offsetHeight, ly: e.clientY, t: e.timeStamp, v: 0 }; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', e => { if (!d) return; if (!d.on && Math.abs(e.clientY - d.y) < 6) return; d.on = 1; p.classList.add('drag'); const dt = e.timeStamp - d.t; if (dt > 0 && e.clientY !== d.ly) d.v = d.v * .4 + (d.ly - e.clientY) / dt * .6; if (e.clientY !== d.ly) { d.ly = e.clientY; d.t = e.timeStamp; } p.style.height = Math.max(70, Math.min(innerHeight - 56, d.h + d.y - e.clientY)) + 'px'; });
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('click', () => { if (!dragged) setSheet(sheet === 'half' ? 'full' : 'half'); });
+  g.addEventListener('keydown', e => { const k = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (k) { e.preventDefault(); setSheet(S[Math.max(0, Math.min(2, S.indexOf(sheet) + k))]); } }); }
+const viewMenu = v => { $('opts').classList.toggle('open', v); $('vb').setAttribute('aria-expanded', v); }; $('vb').onclick = () => viewMenu(!$('opts').classList.contains('open')); cv.addEventListener('pointerdown', () => viewMenu(false));
+// keep the part picker above the on-screen keyboard
+if (window.visualViewport) { const vv = visualViewport, fn = () => { if (vv.scale > 1.01) return; const s = document.documentElement.style; s.setProperty('--vh', vv.height + 'px'); s.setProperty('--vt', vv.offsetTop + 'px'); }; vv.addEventListener('resize', fn); vv.addEventListener('scroll', fn); fn(); }
 
 /* ---------- labels with leader lines ---------- */
 let tags = [];
@@ -320,7 +365,8 @@ function pick(e) {
 function setHover(n) { if (n === hover) return; hover = n; outline.selectedObjects = n ? [n.g] : []; cv.style.cursor = n ? 'pointer' : 'grab'; for (const b of $('kids').querySelectorAll('button')) b.classList.toggle('on', !!n && b.dataset.id === n.id); if (!n) $('tip').style.visibility = 'hidden'; }
 cv.addEventListener('pointermove', e => { if (!e.buttons && e.pointerType !== 'touch') moved = e; }); cv.addEventListener('pointerleave', () => { moved = null; setHover(null); });
 cv.addEventListener('pointerdown', e => { down = down && e.isPrimary === false ? null : [e.clientX, e.clientY]; tween = null; ctl.minDistance = fit.a.r * .25; $('tip').style.visibility = 'hidden'; });
-cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6 && e.button === 0) { const n = pick(e); if (n) go(n); } down = null; });
+cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < (e.pointerType === 'touch' ? 12 : 6) && e.button === 0) { const n = pick(e); if (n) go(n); } down = null; });
+cv.addEventListener('pointercancel', () => { down = null; });
 cv.addEventListener('wheel', () => { tween = null; }, { passive: true });
 addEventListener('keydown', e => { if (e.key === 'Escape' && focus.parent) go(focus.parent); });
 addEventListener('hashchange', () => { const n = PC.nodes[location.hash.slice(1)] || root; if (n !== focus) go(n); });
@@ -336,10 +382,10 @@ const outline = new OutlinePass(new THREE.Vector2(4, 4), scene, cam); outline.vi
 comp.addPass(new OutputPass());
 let pr = Math.min(Math.max(1.5, devicePixelRatio), 2);
 function size() { const w = main.clientWidth, h = main.clientHeight; if (!w || !h) return; R.setPixelRatio(pr); R.setSize(w, h, false); comp.setPixelRatio(pr); comp.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-new ResizeObserver(() => { size(); if (fit && !down) flyTo(true); }).observe(main);
+new ResizeObserver(() => { size(); if (fit && !down) flyTo(true, (tween ? tween.p1.clone().sub(tween.q1) : cam.position.clone().sub(ctl.target)).normalize()); }).observe(main);
 
 /* ---------- loop ---------- */
-let last = performance.now(), slow = 0, seen = 0, level = 0; const col = new THREE.Color();
+let last = performance.now(), slow = 0, seen = 0, skip = 0, level = 0; const col = new THREE.Color();
 function frame(now) {
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; const k = still ? 1 : 1 - Math.exp(-dt * 6);
   let opening = false;
@@ -358,8 +404,8 @@ function frame(now) {
   eLast = focus.e; fLast = focus; ctl.update(); clip(); rootG.updateMatrixWorld(); redMat.opacity = still ? .4 : .32 + .16 * Math.sin(now / 260);
   if (moved && !down) { const n = pick(moved); setHover(n); if (n) { const r = main.getBoundingClientRect(), t = $('tip'); t.textContent = n.name; t.style.visibility = 'visible'; t.style.transform = `translate(${Math.min(moved.clientX - r.left + 16, r.width - t.offsetWidth - 8)}px,${moved.clientY - r.top + 18}px)`; } moved = null; }
   outline.enabled = outline.selectedObjects.length > 0;
-  drawLabels(); comp.render(dt);
-  if (raw < .5 && document.visibilityState === 'visible') { slow += raw; if (++seen === 50) { if (slow / seen > .03 && level < 3 && !PC.lock) { level++; if (level === 1) pr = 1; if (level === 2) gtao.enabled = false; if (level === 3) { bloom.enabled = false; pr = .8; } size(); } slow = seen = 0; } }
+  drawLabels(); const hid = small.matches && $('pick').open || upright.matches && sheet === 'full'; if (!hid || !(++skip % 8)) comp.render(dt); // save battery while the model is covered
+  if (!hid && raw < .5 && document.visibilityState === 'visible') { slow += raw; if (++seen === 50) { if (slow / seen > .03 && level < 3 && !PC.lock) { level++; if (touch) { if (level === 1) gtao.enabled = false; if (level === 2) pr = 1.35; if (level === 3) { bloom.enabled = false; pr = 1; } } else { if (level === 1) pr = 1; if (level === 2) gtao.enabled = false; if (level === 3) { bloom.enabled = false; pr = .8; } } size(); } slow = seen = 0; } }
   requestAnimationFrame(frame);
 }
 await assemble(true); size(); go(PC.nodes[location.hash.slice(1)] || root, { instant: true });

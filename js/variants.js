@@ -74,7 +74,12 @@ function buildFans2(root, C) {
   if (a.k === 'aio') { fanTheme(a); fanSet(root, 'fans-top', 'Radiator fans', a.n, a.fan, [C.radX, 40.75 - k.drop - (s.top ? dz : 0), a.fan === 14 ? 10.1 : 10], [H, 0, 0], [0, 13, 0]); }
   TH.fan = k.white ? cm('fanW', 0xe4e6e9, 0, .45) : M.plastic; TH.w = k.white ? 1 : 0; TH.fk = k.led ? 'rgb' : 'plain'; TH.fs = F;
   if (s.side) fanSet(root, 'fans-side', 'Side intake fans', 3, 12, k.style === 'angle' ? [k.F - 6, sideY(k), k.Z - 6] : [k.F - 8.9, sideY(k), .5 + dz], k.style === 'angle' ? [0, PI / 4, 0] : [0, 0, 0], [24, 0, 10], 1); if (s.bottom) fanSet(root, 'fans-bottom', 'Bottom intake fans', 3, 12, [k.F > 18 ? -1.5 : -4, k.floor + 4.35 + dz, 9.8], [-H, 0, 0], [0, 0, 27]);
-  if (s.front) fanSet(root, 'fans-front', 'Front intake fans', s.front, k.fanS, [k.F - 1.75 - dz, s.front * (F ? 12 : k.fanS) > k.T - k.sh ? (k.y0 + k.T + .4) / 2 : (k.sh + k.T) / 2, (k.Z + k.zb) / 2 + .2], [0, H, 0], [16, 0, 0], 1);
+  const f = frontBank(C); if (s.front) fanSet(root, 'fans-front', 'Front intake fans', s.front, k.fanS, [f.x + f.th / 2, f.y, f.z], [0, H, 0], [16, 0, 0], 1);
+  if (f && f.bracket) { // steel bracket the front fans screw to; a card can reach no further than this
+    const x = k.gx, y0 = k.y0 + .3, y1 = f.top, z0 = .1, z1 = k.Z - .5, g = node(root, 'front-bracket', 'Front fan bracket', { info: say('front-bracket', 'The steel plate that holds the front fans.', 'It marks how long a graphics card can be. The space between it and the front panel is taken up by the fans, filters and the front cover.', [['Longest card', mm(k.len) + ' mm']]), ex: [11, 0, 0], view: [-.8, .3, .6] }), b = new Batch();
+    const p = rr(z1 - z0, y1 - y0, .3, -(z0 + z1) / 2, (y0 + y1) / 2); for (let i = 0; i < f.n; i++) p.holes.push(hole(-f.z, Math.min(y1 - f.size / 2 - .1, f.y) + (i - (f.n - 1) / 2) * (f.size + .02), f.size / 2 - .45)); b.ext(TH.caseIn, p, .14, x, 0, 0, 0, H);
+    const a = f.x + f.th + .1, w = k.F - .7 - a; if (w > .4) b.box(TH.caseIn, w, y1 - y0, .12, a + w / 2, (y0 + y1) / 2, k.Z - .62, 0).box(TH.caseIn, w, .12, z1 - z0, a + w / 2, y1, (z0 + z1) / 2, 0); b.done(g);
+  }
   if (s.rear) buildFan(root, 'fan-rear', 'Rear exhaust fan', { at: [-21.7 + dz, 32, 10.7], rot: [0, H, 0], ex: [-20, 0, 6], pose: [0, 0, 0] }); TH.fs = null;
 }
 function buildAir(root, C) {

@@ -179,9 +179,9 @@ CAT.cooler = byId(DB.cooler.map(([id, brand, line, aio, h, n, fs, rgb, lcd, tone
 function caseBox(c) {
   const [d, w, h] = c.d.map(v => v / 10), k = {}, atx = c.f.includes('A'), cool = c.cool || (c.n === 'CH560' ? 175 : 165);
   k.F = d - 23.2; k.gx = c.gpu / 10 - 22.4; k.cool = cool / 10; k.T = 46; k.drop = 0; if (c.n === 'North XL') { return caseBox({ ...c, n: 'XL', d: [503, 240, 509] }); }
-  if (c.type === 'dual') { k.Z = Math.max(17.55 + Math.max(0, w - 28.5) * .4, k.cool + 1.95); k.zb = Math.min(-10.2, k.Z - w); const dn = Math.min(2.4, Math.max(0, 43.4 - h)); k.T -= dn; k.drop = Math.max(0, dn - 1); k.floor = Math.min(3.2, 46.6 - h); k.y0 = k.floor + 2; k.sh = null; k.gy = k.floor + 5.8; }
+  if (c.type === 'dual') { k.Z = k.cool + 1.95; k.zb = Math.min(-10.2, k.Z - w); const dn = Math.min(2.4, Math.max(0, 43.4 - h)); k.T -= dn; k.drop = Math.max(0, dn - 1); k.floor = Math.min(3.2, 46.6 - h); k.y0 = k.floor + 2; k.sh = null; k.gy = k.floor + 5.8; }
   else {
-    k.Z = Math.max(w - 2.4, k.cool + 1.95); k.zb = Math.max(-2.4, Math.min(-1.7, k.Z - w)); const cap = c.type === 'front' ? c.f.includes('M') ? 12.6 : 15.4 : atx ? 1 : 4.2; k.y0 = 46.35 - h + (c.type === 'front' ? 1.3 : 2);
+    k.Z = k.cool + 1.95; k.zb = Math.min(-1.7, k.Z - w); const cap = c.type === 'front' ? c.f.includes('M') ? 12.6 : 15.4 : atx ? 1 : 4.2; k.y0 = 46.35 - h + (c.type === 'front' ? 1.3 : 2);
     if (k.y0 > cap) { const dn = Math.min(2.4, k.y0 - cap); k.T -= dn; k.drop = Math.max(0, dn - 1); k.y0 -= dn; } k.y0 = Math.min(k.y0, cap + (atx ? 1 : 0)); k.floor = k.y0 - 2; k.sh = c.type === 'front' ? null : k.y0 + 9.6; k.gy = k.sh ? k.sh + .15 : k.y0 + .3;
   } return k;
 }
@@ -252,12 +252,21 @@ function fanSpots(C, f = C.fans) {
   if (all || p === 'rear' || !out.side && !out.front) out.rear = 1; if (p === 'rad' && C.cooler.k === 'aio' && C.cooler.fan === 12) out.top = C.cooler.n; return out;
 }
 const fanCount = (C, f = C.fans) => Object.values(fanSpots(C, f)).reduce((a, n) => a + n, 0), fanPacks = C => C.fans.id === 'stock' ? 0 : Math.ceil(fanCount(C) / C.fans.pack);
+/* Front fans of a tower. Their inner face sits where the maker's card limit is, on a steel bracket (deep = room behind it).
+   Some makers quote the limit without front fans; then the fans sit against the front and take some of that room. */
+function frontBank(C) {
+  const k = C.case, n = fanSpots(C).front || (k.type === 'tower' && k.front) || 0; if (!n) return null;
+  const real = C.fans.id !== 'stock', size = real ? 12 : k.fanS, th = real ? C.fans.th / 10 : 2.5, h = n * size, far = k.F - .5 - th; const room = far - k.gx - .15, bracket = room > 0 && room < 12; let x = bracket ? k.gx + .15 : far, y = h > k.T - k.sh ? (k.y0 + k.T + .4) / 2 : (k.sh + k.T) / 2, top = k.T - .8;
+  const end = C.cooler.k === 'aio' ? C.radX + C.radL / 2 + .15 : -99; if (end > x) { top = 39.2 - k.drop; if (top - h >= k.y0 + .3) y = Math.min(y, top - h / 2); else x = Math.max(x, Math.min(far, end)); } // stay clear of a radiator in the top
+  return { n, size, th, h, x, y, top, bracket, on: !!fanSpots(C).front, z: Math.min(k.Z - .5 - size / 2, Math.max(size / 2 + .2, (k.Z + k.zb) / 2 + .2)) };
+}
 const mm = cm => Math.round(cm * 10);
 /* Physical and electrical checks. over = [min corner, max corner] of the space that is not there. */
 function checks(C) {
   const out = [], k = C.case, add = (lvl, part, text, over) => out.push({ lvl, part, text, over }), lim = k.gx - C.gx0, end = C.gx0 + C.L, top = C.gz + C.H / 2, bot = 22.7 - C.T;
   if (!k.forms.includes(C.mobo.f)) add('bad', 'mobo', `The ${C.mobo.f === 'ATX' ? 'ATX' : C.mobo.f === 'mATX' ? 'Micro-ATX' : 'Mini-ITX'} board is too big for this case.`, k.type === 'dual' ? null : [[-22.6, 38.5 - C.mobo.h, .3], [-22.6 + C.mobo.w, Math.max(k.sh || k.y0, 38.5 - C.mobo.h), 1.6]]);
-  if (C.L > lim) add('bad', 'gpu', `The graphics card is ${mm(C.L - lim)} mm too long. It is ${mm(C.L)} mm and this case fits ${mm(lim)} mm.`, [[k.gx, bot, 1.9], [end, 22.7, top]]);
+  const bank = frontBank(C); if (C.L > lim) add('bad', 'gpu', `The graphics card is ${mm(C.L - lim)} mm too long. It is ${mm(C.L)} mm and this case fits ${mm(lim)} mm${bank?.on && bank.bracket ? ', so it runs into the front fans' : end < k.F - .4 ? '. It stops short of the front panel here, but the maker keeps that space clear' : ', so it goes through the front'}.`, [[k.gx, bot, 1.9], [end, 22.7, top]]);
+  else if (bank?.on && end > bank.x + .05 && bot < bank.y + bank.h / 2 && 22.7 > bank.y - bank.h / 2) add('bad', 'gpu', `This case takes a card this long only without its front fans. It runs ${Math.max(1, mm(end - bank.x))} mm into them.`, [[bank.x, bot, 1.9], [end, 22.7, top]]);
   if (top > k.Z - .3) add('bad', 'gpu', `The graphics card is ${Math.max(1, mm(top - k.Z + .3))} mm too tall and hits the side glass.`, [[C.gx0, bot, k.Z - .3], [end, 22.7, top + .02]]);
   else if (top > k.Z - 1.4) add('warn', 'gpu', `Only ${mm(k.Z - .3 - top)} mm between the card and the glass. The power plug will be tight.`);
   if (bot < k.gy) add('bad', 'gpu', `The graphics card is ${mm(k.gy - bot)} mm too thick for the space below the slot.`, [[C.gx0, bot, 1.9], [Math.min(end, k.gx), k.gy, top]]);
@@ -279,4 +288,4 @@ function checks(C) {
   if (!C.m2.some(m => m.tb) && !C.dr.length) add('bad', 'mobo', 'There is no storage, so there is nowhere to install an operating system.');
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { known, boardGap, fanCount, fanPacks, fanSpots, CAT, SLOTS, PRESETS, lockReason, settle, context, checks };
+if (typeof module !== 'undefined') module.exports = { known, boardGap, fanCount, fanPacks, fanSpots, frontBank, CAT, SLOTS, PRESETS, lockReason, settle, context, checks };

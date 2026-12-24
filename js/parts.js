@@ -6708,7 +6708,7 @@ cases: [
 {"b":"Thermaltake","n":"View 380","type":"dual","front":"glass","rad":360,"nf":0,"fs":12,"d":[442,285,410],"gpu":420,"cool":160,"b35":1,"b25":3,"f":"AMI","cs":[["p30972","p","CA-1Z2-00MAWN"]]},
 {"b":"Thermaltake","n":"V100","type":"tower","front":"solid","rad":240,"nf":2,"fs":12,"d":[410,190,470],"gpu":400,"cool":160,"b35":2,"b25":2,"f":"AMI","cs":[["p30949","","CA-1K7-00M1NN"]]},
 {"b":"SilverStone","n":"FLP03","type":"tower","front":"solid","rad":360,"nf":3,"fs":12,"d":[484,220,456],"gpu":413,"cool":169,"b35":2,"b25":5,"f":"MI","cs":[["c6bf57f6","w","SST-FLP03W"]]},
-{"b":"SilverStone","n":"SETA H2","type":"tower","front":"solid","rad":420,"nf":3,"fs":14,"d":[543,245,528],"gpu":330,"cool":188,"b35":12,"b25":2,"f":"AMI","cs":[["p30682","","CS-SEH2-B"]]},
+{"b":"SilverStone","n":"SETA H2","type":"tower","front":"solid","rad":420,"nf":3,"fs":14,"d":[543,245,528],"gpu":429,"cool":188,"b35":12,"b25":2,"f":"AMI","cs":[["p30682","","CS-SEH2-B"]]},
 {"b":"HAVN","n":"HS 420","type":"dual","front":"curve","rad":420,"nf":0,"fs":12,"d":[541,260,547],"gpu":480,"cool":185,"b35":5,"b25":10,"f":"AMI","cs":[["bedbe22d","w","HVN-CA-HS420-05"],["c1579dc3","","HVN-CA-HS420-06"]]},
 {"b":"HAVN","n":"BF 360 Flow","type":"tower","front":"mesh2","rad":360,"nf":2,"fs":16,"d":[515,254,523],"gpu":410,"cool":195,"b35":5,"b25":10,"f":"AMI","cs":[["068c0005","","HVN-CA-BF360-04"]]},
 {"b":"TRYX","n":"FLOVA F50","type":"tower","front":"glass","rad":360,"nf":0,"fs":12,"d":[481,240,501],"gpu":360,"cool":170,"b35":4,"b25":4,"f":"AMI","cs":[["51c2e82d","p","C-F500F-FM1E-G0Q"],["a94dbf7d","w","C-F500F-FM1E-G0W"]]},

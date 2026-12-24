@@ -178,7 +178,7 @@ const lib = () => new Set(Object.values(M));
 function drop(ns) {
   const keep = lib(); for (const n of ns) { const ids = new Set(); n.g.traverse(o => { if (o.userData.n) ids.add(o.userData.n.id); if (o.isMesh) { const m = o.userData.m0 || o.material; if (!keep.has(m)) { m.map?.dispose(); m.dispose(); } o.geometry.dispose(); } }); for (const id of ids) if (PC.nodes[id]) delete PC.nodes[id]; rootG.remove(n.g); root.kids = root.kids.filter(k => k !== n); PC.spin = PC.spin.filter(s => { let p = s.g; while (p.parent) p = p.parent; return p === scene || p === rootG; }); }
 }
-const order = ['gpu', 'cpu', 'cooler', 'aio', 'radiator', 'mobo', 'ram', 'ssd-1', 'ssd-2', 'ssd-3', 'drive-1', 'drive-2', 'fans-top', 'fans-front', 'fans-side', 'fans-bottom', 'fan-rear', 'psu', 'cables', 'case'], SLOTOF = { gpu: ['gpu', 'design'], cpu: ['cpu'], cooler: ['cooler'], aio: ['cooler'], radiator: ['cooler'], mobo: ['mobo'], ram: ['ram'], 'ssd-1': ['m2a'], 'ssd-2': ['m2b'], 'ssd-3': ['m2c'], 'drive-1': ['d1'], 'drive-2': ['d2'], psu: ['psu'], case: ['case'], 'fans-side': ['fans'], 'fans-bottom': ['fans'], 'fans-front': ['fans'], 'fan-rear': ['fans'] };
+const order = ['gpu', 'cpu', 'cooler', 'aio', 'radiator', 'mobo', 'ram', 'ssd-1', 'ssd-2', 'ssd-3', 'drive-1', 'drive-2', 'fans-top', 'fans-front', 'fans-side', 'fans-bottom', 'fan-rear', 'psu', 'cables', 'case'], SLOTOF = { gpu: ['gpu', 'design'], cpu: ['cpu'], cooler: ['cooler'], aio: ['cooler'], radiator: ['cooler'], mobo: ['mobo'], ram: ['ram'], 'ssd-1': ['m2a'], 'ssd-2': ['m2b'], 'ssd-3': ['m2c'], 'drive-1': ['d1'], 'drive-2': ['d2'], psu: ['psu'], case: ['case'], 'fans-side': ['fans'], 'fans-bottom': ['fans'], 'fans-front': ['fans'], 'front-bracket': ['case'], 'fan-rear': ['fans'] };
 async function assemble(first) {
   C = context(build); const old = all, keys = Object.keys(STEPS), last = built.gpuC; let i = 0;
   if (last) C.pwr = last; clearRed();
@@ -191,13 +191,13 @@ async function assemble(first) {
   const K = C.case, lo = (K.sh || K.y0) + 3.5; [[K.F < 9 ? -6 : Math.min(4, K.F - 7), 36, 13], K.F < 9 ? [-12, 18, 15] : [Math.min(16, K.F - 5), 27, 14], [-4, Math.max(11, lo), 13], [-15, 36, 12]].forEach((p, i) => glows[i].l.position.set(p[0], p[1] - K.floor, p[2])); issues = checks(C); paintRed(); if (!first) try { localStorage.setItem('pcbuild', JSON.stringify(build)); } catch { }
 }
 /* parts that do not fit are tinted red, and the space they are missing glows */
-const redMat = new THREE.MeshBasicMaterial({ color: 0xff2015, transparent: true, opacity: .38, depthWrite: false, side: 2 }); redMat.userData.glass = true; const reds = new Map(), overG = new THREE.Group(); rootG.add(overG);
+const redMat = new THREE.MeshBasicMaterial({ color: 0xff2015, transparent: true, opacity: .38, depthWrite: false, depthTest: false, side: 2 }); redMat.userData.glass = true; const reds = new Map(), overG = new THREE.Group(); rootG.add(overG);
 function redOf(m) { if (!reds.has(m)) { const r = m.clone(); if (m.onBeforeCompile) r.onBeforeCompile = m.onBeforeCompile; if (m.map) r.map = m.map; r.userData = { ...m.userData }; r.color?.lerp(new THREE.Color(0xff1008), .8); if (r.emissive && !m.userData.glow) { r.emissive.set(0x6a0500); r.emissiveIntensity = 1; r.emissiveMap = null; } reds.set(m, r); } return reds.get(m); }
 function clearRed() { rootG.traverse(o => { if (o.userData.m0) { o.material = o.userData.m0; o.userData.m0 = null; } }); overG.traverse(o => o.geometry?.dispose()); overG.clear(); }
 function paintRed() {
   clearRed(); if (focus !== root) return; const bad = issues.filter(x => x.lvl === 'bad');
   for (const x of bad) { if (/power|storage/.test(x.text) && !x.over) continue; const n = PC.nodes[x.part]; if (n) n.g.traverse(o => { if (o.isMesh && !o.userData.m0) { o.userData.m0 = o.material; o.material = redOf(o.material); } });
-    if (x.over) { const [a, c] = x.over, s = a.map((v, i) => Math.max(.1, c[i] - v) + .16), m = new THREE.Mesh(new THREE.BoxGeometry(...s), redMat); m.position.set(...a.map((v, i) => (v + c[i]) / 2)); m.userData.over = 1; overG.add(m); const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xff6a5c })); m.add(e); } }
+    if (x.over) { const [a, c] = x.over, s = a.map((v, i) => Math.max(.1, c[i] - v) + .16), m = new THREE.Mesh(new THREE.BoxGeometry(...s), redMat); m.position.set(...a.map((v, i) => (v + c[i]) / 2)); m.userData.over = 1; overG.add(m); const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xff6a5c, depthTest: false, transparent: true })); e.renderOrder = 9; m.renderOrder = 8; m.add(e); } }
 }
 
 /* ---------- state ---------- */

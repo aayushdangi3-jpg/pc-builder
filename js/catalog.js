@@ -311,6 +311,7 @@ function boardFor(d) {
 }
 /* Why this part cannot join the parts already chosen, or '' */
 function draftLock(slot, id, d) {
+  if (slot === 'gpu') { d = { ...d }; delete d.design; } // a new chip always means picking its card again
   const t = { ...d, [slot]: id }, b = { ...FILL, ...t }, rel = s => (RELY[s] || []).every(x => t[x]), nm = s => SLOTS.find(x => x[0] === s)[1].replace('CPU c', 'c').replace(/^M\.2 slot/, 'M.2 drive').replace('Drive bay', 'SATA drive').replace(/^[A-Z](?!\.2|ATA)/, x => x.toLowerCase());
   if (rel(slot)) { const w = lockReason(slot, id, b); if (w) return w; }
   for (const [s] of SLOTS) if (s !== slot && t[s] && s !== 'fans' && rel(s)) { const w = lockReason(s, t[s], b); if (w) return `does not work with your ${nm(s)} (${w})`; }

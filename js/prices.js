@@ -22,7 +22,7 @@ const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); 
 /* full name a shop would use */
 function shopName(cat, o) {
   if (cat === 'cpu') return (o.brand === 'AMD' ? 'AMD ' : 'Intel ') + o.name + ' processor'; if (cat === 'design') return `${o.brand === 'NVIDIA' ? 'NVIDIA' : o.name} ${CAT.gpu[o.gpu].name}${o.fe ? ' Founders Edition' : ''}`;
-  if (cat === 'm2') return o.name + ' NVMe SSD'; if (cat === 'drive') return o.name + (o.k === 'hdd' ? ' hard drive' : ' SATA SSD'); if (cat === 'psu') return o.name + ' power supply'; if (cat === 'case') return `${o.brand} ${o.line} case ${TONE[o.tone]}`; return o.name;
+  if (cat === 'fans') return `${o.name} 120 mm fan${o.pack > 1 ? `, ${o.pack} pack` : ', single'}, ${TONE[o.tone].toLowerCase()}`; if (cat === 'm2') return o.name + ' NVMe SSD'; if (cat === 'drive') return o.name + (o.k === 'hdd' ? ' hard drive' : ' SATA SSD'); if (cat === 'psu') return o.name + ' power supply'; if (cat === 'case') return `${o.brand} ${o.line} case ${TONE[o.tone]}`; return o.name;
 }
 const shopLinks = (cat, o) => { const R = REGIONS[PRICE.region], q = encodeURIComponent(shopName(cat, o).replace(/ (processor|power supply|hard drive)$/, '')); return [['PCPartPicker', R[2] + q], ['Amazon', R[3] + q], [R[4], R[5] + q]]; };
 async function initPrices() {

@@ -2,6 +2,7 @@
 
 /* 120 x 25 mm fan. Axis z, lit face towards +z. */
 function buildFan(parent, id, name, o = {}) {
+  if (TH.fs) return buildRealFan(parent, id, name, o);
   const f = node(parent, id, name, { info: 'fan', view: [.55, .35, 1], xview: [1, .35, .7], ...o });
   const part = (k, nm, ex, make) => { const g = node(f, `${id}-${k}`, nm, { info: 'fan-' + k, ex: [0, 0, ex * 1.3], view: [.5, .3, 1] }); g.add(proto('fan-' + k + TH.w + TH.fk, make)); return g; };
 

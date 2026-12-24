@@ -1,6 +1,6 @@
 /* Parts, sizes and fit rules. No 3D in here, so it can be tested on its own. Lengths in cm, power in W.
    Real products come from parts.js, their prices from pricelist.js. A part without a known price is left out. Values worked out here rather than taken from the data: card height, cooler wattage, and memory height where it is missing. */
-if (typeof require !== 'undefined' && typeof DB === 'undefined') { globalThis.DB = require('./parts.js').DB; globalThis.PL = require('./pricelist.js').PL; }
+if (typeof require !== 'undefined' && typeof DB === 'undefined') { globalThis.DB = require('./parts.js').DB; globalThis.PL = require('./pricelist.js').PL; globalThis.FANS = require('./fanlist.js').FANS; }
 const CAT = {};
 CAT.cpu = Object.fromEntries([
   // id, name, cores, threads, base, boost, L3 MB, L2 MB, TDP, max power, chiplets, cores per chiplet, chiplets with V-Cache
@@ -41,6 +41,7 @@ for (const [name, sock, pc, ec, th, base, boost, l3, l2, tdp, arch0] of DB.cpuOl
 /* Known price of a part, or null. used: typical price of a second-hand one; otherwise a named shop on a named day. */
 const DAY0 = Date.UTC(2026, 0, 1), USED = { gpu: ['GPU Sold', 'https://gpusold.com/prices', Date.UTC(2026, 11, 23)], cpu: ['GetPCParts', 'https://www.getpcparts.com/market-prices/cpu-processors', Date.UTC(2026, 11, 19)], mobo: ['GetPCParts', 'https://www.getpcparts.com/market-prices/motherboards', Date.UTC(2026, 11, 19)], ram: ['GetPCParts', 'https://www.getpcparts.com/market-prices/ram-memory', Date.UTC(2026, 11, 19)], m2: ['GetPCParts', 'https://www.getpcparts.com/market-prices/nvme-ssd', Date.UTC(2026, 11, 19)] };
 function known(cat, o) {
+  if (cat === 'fans') return o.price ? { p: o.price, store: o.store, url: 'https://' + o.url, t: DAY0 + o.day * 864e5, rank: o.rank } : null;
   const x = cat === 'cpu' ? PL.c[o.name] : PL.x[o.id]; if (x) return { p: x[0], store: PL.shops[x[1]], url: 'https://' + x[2], t: DAY0 + x[3] * 864e5, rank: x[4] };
   const k = { design: ['gpu', o.gpu], cpu: ['cpu', o.name], mobo: ['mobo', o.chipset + (o.f || '')[0]?.toUpperCase()], ram: ['ram', o.ddr + '-' + o.n * o.gb], m2: ['m2', Math.round(o.tb * 1000)] }[cat]; if (cat === 'mobo') k[1] = o.chipset + { ATX: 'A', mATX: 'M', ITX: 'I' }[o.f]; if (!k || cat === 'm2' && o.gen !== 3 || cat === 'mobo' && /^[BXZ]8[0-9]0/.test(o.chipset) || cat === 'ram' && o.ddr > 4) return null;
   const p = PL.u[k[0]][k[1]]; return p ? { p, used: true, store: USED[k[0]][0], url: USED[k[0]][1], t: USED[k[0]][2] } : null;
@@ -186,19 +187,22 @@ function caseBox(c) {
 }
 CAT.case = byId(DB.cases.flatMap(c => c.cs.map(([id, tone, mpn]) => ({ id, brand: c.b, line: c.n, name: `${c.b} ${c.n}`, toneName: c.front === 'wood' && tone === '' ? 'Charcoal, walnut' : c.front === 'wood' ? 'White, oak' : TONE[tone], type: c.type === 'dual' ? 'dual' : 'tower', style: c.front, f: c.f, led: c.type === 'dual' && !/angle/.test(c.front) || /led$/.test(c.front) ? 1 : 0, tone, white: tone === 'w', ...caseBox(c), rads: { 420: [240, 280, 360, 420], 360: [240, 280, 360], 280: [240, 280], 240: [240] }[c.rad], forms: [...c.f].map(q => ({ A: 'ATX', M: 'mATX', I: 'ITX' }[q])), psu: c.type === 'front' && !c.f.includes('M') ? ['SFX'] : ['ATX', 'SFX'], b35: c.type === 'front' ? c.d[0] > 420 ? Math.min(1, c.b35) : 0 : Math.min(2, c.b35), b25: Math.min(2, c.b25), front: c.type === 'tower' ? c.nf : 0, fanS: c.fs, len: c.gpu / 10, size: (c.n === 'North XL' ? [503, 240, 509] : c.d).map(v => Math.round(v)).join(' × ') + ' mm', mpn })).map(o => ({ ...o, name: `${o.name}, ${o.toneName}` }))));
 
+for (const c of Object.values(CAT.case)) { c.one = c.line === 'O11 Vision-M'; c.bare = !c.one && /^(O11|HS 420|Y70)/.test(c.line); } // one: a single rear fan in the box; bare: none
+/* 'stock' stands for whatever the case comes with; it has no price of its own */
+CAT.fans = byId([{ id: 'stock', brand: '', line: '', name: 'Fans the case comes with', pack: 1 }, ...FANS.map(([id, brand, line, pack, price, store, url, day, tone, look, lit, th, rpm, blades, about], rank) => ({ id, brand, line, name: `${brand} ${line}`, pack, price, store, url, day, tone, white: tone === 'w', look, lit, rgb: lit, th, rpm, blades, about, rank: rank + 1 }))]);
 CAT.psu = byId(DB.psu.map(([id, brand, line, w, sfx, eff, mod, len, hp, tone, mpn]) => ({ id, brand, line, name: `${brand} ${line} ${w} W`, w, f: sfx ? 'SFX' : 'ATX', eff: eff || 'Not listed', mod, len: (len || (sfx ? 100 : 160)) / 10, hp, tone, mpn })));
 const cap = g => g >= 1000 ? (Math.round(g / 100) / 10 % 1 > .1 ? Math.round(g / 100) / 10 : Math.round(g / 1000)) + ' TB' : g + ' GB', none = { id: 'none', brand: '', line: '', name: 'Empty', tb: 0 };
 CAT.m2 = byId([none, ...DB.m2.map(([id, brand, line, gb, gen, mpn]) => ({ id, brand, line, name: `${brand} ${line} ${cap(gb)}`, tb: gb / 1000, cap: cap(gb), gen, sp: gen === 5 ? 14 : gen === 4 ? 7 : 3.5, old: gen < 4, mpn })).filter(o => known('m2', o))]);
 CAT.drive = byId([none, ...[['ssd', DB.sata], ['hdd', DB.hdd]].flatMap(([k, l]) => l.map(([id, brand, line, gb, , mpn]) => ({ id, brand, line, name: `${brand} ${line} ${cap(gb)}`, tb: gb / 1000, cap: cap(gb), k, mpn })))]);
 
-const SLOTS = [['cpu', 'Processor', 'cpu'], ['mobo', 'Motherboard', 'mobo'], ['gpu', 'Graphics chip', 'gpu'], ['design', 'Graphics card', 'design'], ['ram', 'Memory', 'ram'], ['cooler', 'CPU cooler', 'cooler'], ['case', 'Case', 'case'], ['psu', 'Power supply', 'psu'], ['m2a', 'M.2 slot 1', 'm2'], ['m2b', 'M.2 slot 2', 'm2'], ['m2c', 'M.2 slot 3', 'm2'], ['d1', 'Drive bay 1', 'drive'], ['d2', 'Drive bay 2', 'drive']];
+const SLOTS = [['cpu', 'Processor', 'cpu'], ['mobo', 'Motherboard', 'mobo'], ['gpu', 'Graphics chip', 'gpu'], ['design', 'Graphics card', 'design'], ['ram', 'Memory', 'ram'], ['cooler', 'CPU cooler', 'cooler'], ['case', 'Case', 'case'], ['fans', 'Case fans', 'fans'], ['psu', 'Power supply', 'psu'], ['m2a', 'M.2 slot 1', 'm2'], ['m2b', 'M.2 slot 2', 'm2'], ['m2c', 'M.2 slot 3', 'm2'], ['d1', 'Drive bay 1', 'drive'], ['d2', 'Drive bay 2', 'drive']];
 /* first product whose name matches, so presets survive a data refresh */
 const find = (cat, re, ok = () => true) => { const l = Object.values(CAT[cat]), o = l.find(x => re.test(x.name) && ok(x)) || l.find(ok) || l.find(x => re.test(x.name)) || l[l.length - 1]; return o.id; };
-const S2 = (o) => ({ m2b: 'none', m2c: 'none', d1: 'none', d2: 'none', ...o });
+const S2 = (o) => ({ m2b: 'none', m2c: 'none', d1: 'none', d2: 'none', fans: 'stock', fpos: 'all', ...o });
 const PRESETS = {
-  'High end': S2({ cpu: '9800x3d', mobo: find('mobo', /ASUS ROG STRIX X870E-E/), gpu: '5090', design: find('design', /Founders/, x => x.gpu === '5090'), ram: find('ram', /Trident Z5 Neo RGB 32/, x => x.ddr === 5 && x.n === 2 && x.gb === 16), cooler: find('cooler', /NZXT Kraken Elite 360 RGB/, x => x.n === 3 && !x.white && x.tone === ''), case: find('case', /O11 Dynamic EVO XL, Black/), psu: find('psu', /Corsair RM1000x/, x => x.w === 1000 && !/SHIFT/.test(x.name)), m2a: find('m2', /Samsung 9100 Pro.* 2 TB/i, x => x.gen === 5) }),
-  'All white': S2({ cpu: '285k', mobo: find('mobo', /Z890/, x => x.sock !== 'AM5' && x.f === 'ATX' && x.white && x.dimm.length === 4 && x.m2[0] === 5), gpu: '9070xt', design: find('design', /Steel Legend/, x => x.gpu === '9070xt' && x.tone === 'w'), ram: find('ram', /Vengeance RGB 32 .*6000/, x => x.white && x.n === 2 && x.ddr === 5), cooler: find('cooler', /Kraken Elite 360/, x => x.n === 3 && x.tone === 'w'), case: find('case', /H9 Flow.*White/), psu: find('psu', /850/, x => x.w === 850 && x.tone === 'w' && x.f === 'ATX'), m2a: find('m2', /SN850X.* 2 TB/i, x => x.gen === 4) }),
-  'Wood and quiet': S2({ cpu: '9700x', mobo: find('mobo', /MSI MAG B850 TOMAHAWK/), gpu: '9070', design: find('design', /Pulse/i, x => x.gpu === '9070'), ram: find('ram', /Vengeance 32 /, x => x.n === 2 && x.ddr === 5 && !x.rgb && x.tone === ''), cooler: find('cooler', /NH-U12S chrom/), case: find('case', /North, Char/), psu: find('psu', /be quiet!.*750/, x => x.w === 750 && x.f === 'ATX'), m2a: find('m2', /Crucial T500.* 2 TB/, x => x.gen === 4), d1: find('drive', /IronWolf.* 8 TB/, x => x.k === 'hdd') }),
+  'High end': S2({ cpu: '9800x3d', mobo: find('mobo', /ASUS ROG STRIX X870E-E/), gpu: '5090', design: find('design', /Founders/, x => x.gpu === '5090'), ram: find('ram', /Trident Z5 Neo RGB 32/, x => x.ddr === 5 && x.n === 2 && x.gb === 16), cooler: find('cooler', /NZXT Kraken Elite 360 RGB/, x => x.n === 3 && !x.white && x.tone === ''), case: find('case', /O11 Dynamic EVO XL, Black/), psu: find('psu', /Corsair RM1000x/, x => x.w === 1000 && !/SHIFT/.test(x.name)), m2a: find('m2', /Samsung 9100 Pro.* 2 TB/i, x => x.gen === 5), fans: 'f-slinf' }),
+  'All white': S2({ fans: 'f-duow', cpu: '285k', mobo: find('mobo', /Z890/, x => x.sock !== 'AM5' && x.f === 'ATX' && x.white && x.dimm.length === 4 && x.m2[0] === 5), gpu: '9070xt', design: find('design', /Steel Legend/, x => x.gpu === '9070xt' && x.tone === 'w'), ram: find('ram', /Vengeance RGB 32 .*6000/, x => x.white && x.n === 2 && x.ddr === 5), cooler: find('cooler', /Kraken Elite 360/, x => x.n === 3 && x.tone === 'w'), case: find('case', /H9 Flow.*White/), psu: find('psu', /850/, x => x.w === 850 && x.tone === 'w' && x.f === 'ATX'), m2a: find('m2', /SN850X.* 2 TB/i, x => x.gen === 4) }),
+  'Wood and quiet': S2({ fans: 'f-a12', cpu: '9700x', mobo: find('mobo', /MSI MAG B850 TOMAHAWK/), gpu: '9070', design: find('design', /Pulse/i, x => x.gpu === '9070'), ram: find('ram', /Vengeance 32 /, x => x.n === 2 && x.ddr === 5 && !x.rgb && x.tone === ''), cooler: find('cooler', /NH-U12S chrom/), case: find('case', /North, Char/), psu: find('psu', /be quiet!.*750/, x => x.w === 750 && x.f === 'ATX'), m2a: find('m2', /Crucial T500.* 2 TB/, x => x.gen === 4), d1: find('drive', /IronWolf.* 8 TB/, x => x.k === 'hdd') }),
   'Small': S2({ cpu: '265f', mobo: find('mobo', /ROG STRIX (Z890|B860)-I/, x => x.f === 'ITX' && x.sock !== 'AM5'), gpu: '5070', design: find('design', /Twin Edge/, x => x.gpu === '5070'), ram: find('ram', /Vengeance 32 /, x => x.n === 2 && x.ddr === 5 && !x.rgb), cooler: find('cooler', /Freezer 36/, x => x.k === 'air' && x.h < 16.5), case: find('case', /Prime AP201/), psu: find('psu', /Corsair SF750/, x => x.f === 'SFX' && x.w === 750), m2a: find('m2', /990 Pro.* 2 TB/, x => x.gen === 4) }),
   'Popular used build': S2({ cpu: 'c-ryzen-5-5600', mobo: find('mobo', /MSI.*B550.*TOMAHAWK/i, x => x.sock === 'AM4'), gpu: 'n3060', design: find('design', /VENTUS 2X/, x => x.gpu === 'n3060'), ram: find('ram', /Vengeance LPX 16 .*3200/, x => x.ddr === 4 && x.n === 2 && x.tone === ''), cooler: find('cooler', /Peerless Assassin/), case: find('case', /AIR 903 MAX, Black/), psu: find('psu', /Corsair.*650/, x => x.w >= 650 && x.w <= 750 && x.f === 'ATX'), m2a: find('m2', /970 Evo Plus 1 TB/i, x => x.gen === 3 && x.tb === 1) }),
   'Card too big': S2({ cpu: '9800x3d', mobo: find('mobo', /MSI.*B850M.*MORTAR/, x => x.f === 'mATX' && x.sock === 'AM5'), gpu: '5090', design: find('design', /ROG Astral/, x => x.gpu === '5090'), ram: find('ram', /Trident Z5 Neo RGB 32/, x => x.ddr === 5 && x.n === 2 && x.gb === 16), cooler: find('cooler', /NH-D15 G2/, x => x.k === 'air' && x.h > 16), case: find('case', /ProArt PA401/), psu: find('psu', /Corsair RM850/, x => x.w === 850 && x.f === 'ATX' && !/SHIFT|White/.test(x.name)), m2a: find('m2', /Samsung 9100 Pro.* 2 TB/i, x => x.gen === 5) })
@@ -236,11 +240,18 @@ function settle(b) {
 }
 function context(b) {
   const C = { b }; for (const k of ['cpu', 'mobo', 'gpu', 'ram', 'cooler', 'case', 'psu', 'design']) C[k] = CAT[k][b[k]];
-  ({ L: C.L, H: C.H, T: C.T, nf: C.nf } = C.design); C.m2 = [b.m2a, b.m2b, b.m2c].map(i => CAT.m2[i]); C.dr = [b.d1, b.d2].map(i => CAT.drive[i]).filter(x => x.tb);
+  ({ L: C.L, H: C.H, T: C.T, nf: C.nf } = C.design); C.m2 = [b.m2a, b.m2b, b.m2c].map(i => CAT.m2[i]); C.fans = CAT.fans[b.fans] || CAT.fans.stock; C.fpos = b.fpos || 'all'; C.dr = [b.d1, b.d2].map(i => CAT.drive[i]).filter(x => x.tb);
   C.gz = 1.95 + C.H / 2; C.gy = 22.7 - C.T / 2; C.gx0 = -22.4;
   C.radL = C.cooler.k === 'aio' ? C.cooler.n * C.cooler.fan + 3.7 : 0; C.radX = Math.max(-22.7, Math.min(-20.85, C.case.F - .7 - C.radL)) + C.radL / 2;
   C.plug = C.design.plug; C.load = C.cpu.ppt + C.gpu.tdp + 60 + C.dr.length * 8; return C;
 }
+/* Where fans go, and how many of each. All real ones here are 120 mm, so three fit where two 140s would. */
+function fanSpots(C, f = C.fans) {
+  const k = C.case, p = f.id === 'stock' ? k.bare ? 'none' : k.one ? 'rear' : 'all' : C.fpos, real = f.id !== 'stock', out = {}, all = p === 'all' || p === 'rad';
+  if (p === 'none') return out; if (all || p === 'in') { if (k.type === 'dual') { out.side = 3; out.bottom = 3; } else if (k.front) out.front = !real || k.fanS === 12 ? k.front : Math.min(3, Math.floor((k.T - k.y0) / 12.05)); }
+  if (all || p === 'rear' || !out.side && !out.front) out.rear = 1; if (p === 'rad' && C.cooler.k === 'aio' && C.cooler.fan === 12) out.top = C.cooler.n; return out;
+}
+const fanCount = (C, f = C.fans) => Object.values(fanSpots(C, f)).reduce((a, n) => a + n, 0), fanPacks = C => C.fans.id === 'stock' ? 0 : Math.ceil(fanCount(C) / C.fans.pack);
 const mm = cm => Math.round(cm * 10);
 /* Physical and electrical checks. over = [min corner, max corner] of the space that is not there. */
 function checks(C) {
@@ -264,7 +275,8 @@ function checks(C) {
   if (C.cpu.oc && !C.mobo.oc) add('warn', 'mobo', `The ${C.mobo.logo} chipset cannot overclock this processor. It still works at normal speed.`);
   if (C.ram.n === 4) add('warn', 'ram', 'Four sticks often cannot run at their full rated speed. Two larger sticks are safer.');
   C.m2.forEach((m, i) => { if (m.tb && m.gen > C.mobo.m2[i]) add('warn', 'ssd-' + (i + 1), `The drive in M.2 slot ${i + 1} is PCIe ${m.gen}.0 but the slot is ${C.mobo.m2[i]}.0, so it runs at ${C.mobo.m2[i] < m.gen - 1 ? 'a quarter' : 'half'} speed or less.`); });
+  if (k.bare && C.fans.id === 'stock') add('warn', 'case', 'This case is sold without fans. Pick some under Case fans.');
   if (!C.m2.some(m => m.tb) && !C.dr.length) add('bad', 'mobo', 'There is no storage, so there is nowhere to install an operating system.');
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { CAT, SLOTS, PRESETS, lockReason, settle, context, checks };
+if (typeof module !== 'undefined') module.exports = { known, boardGap, fanCount, fanPacks, fanSpots, CAT, SLOTS, PRESETS, lockReason, settle, context, checks };

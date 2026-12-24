@@ -9,3 +9,7 @@ Pick PC parts, see the build in 3D, and check that everything fits. Static site,
 - Used prices: typical sale prices from [GPU Sold](https://gpusold.com/prices) and [GetPCParts](https://www.getpcparts.com/market-prices).
 
 Prices are a dated snapshot, not live quotes.
+
+## Budget finder
+
+The start screen asks a few questions and then searches the price list for the cheapest set of parts that fits together and reaches the target (`js/budget.js`). The speed scores behind it are rough, hand-set ratings, not benchmarks.

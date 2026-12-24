@@ -201,7 +201,7 @@ x: {"10606384":[359.99,0,"ssd.live/ssds/lexar-nm1090-2tb-m2-2280-nvme-pcie-50",3
 "0b61a11c":[279.99,1,"rams.live/memory/corsair-vengeance-rgb-pro-32gb-2x16gb-ddr4-3200-cl16-2",339,64],
 "1770ad29":[254.99,1,"rams.live/memory/pny-xlr8-32gb-2x16gb-ddr4-3200-cl16",346,51],
 "63f4b6ba":[333.99,1,"rams.live/memory/corsair-vengeance-lpx-32gb-2x16gb-ddr4-3600-cl18",346,96],
-"de9f2218":[129.99,5,"rams.live/memory/teamgroup-t-force-delta-rgb-16gb-2x8gb-ddr4-3200-cl16-2",332,41],
+
 "773b4b94":[999.99,5,"rams.live/memory/corsair-vengeance-64gb-2x32gb-ddr5-6000-2",353,44],
 "98adf259":[2999.99,1,"rams.live/memory/kingston-fury-beast-128gb-2x64gb-ddr5-128",353,3],
 "ac70bbab":[1521.16,1,"rams.live/memory/kingston-fury-beast-rgb-64gb-2x32gb-ddr5-6000",346,78],
@@ -523,7 +523,7 @@ x: {"10606384":[359.99,0,"ssd.live/ssds/lexar-nm1090-2tb-m2-2280-nvme-pcie-50",3
 "p2460":[167.99,0,"ssd.live/ssds/seagate-firecuda-x1070-1tb-m2-2280-nvme-pcie-40",353,53],
 "b2d5d599":[569.99,3,"ssd.live/ssds/sandisk-wd_black-sn7100-4tb-m2-2280-nvme-pcie-40",353,3],
 "p2539":[155.5,1,"ssd.live/ssds/kingston-nv3-1tb-m2-2280-nvme-pcie-40",346,6],
-"c0297653":[159.99,5,"ssd.live/ssds/teamgroup-t-force-g50-1tb-m2-2280-nvme-pcie-40",339,73],
+
 "35c11854":[259.99,3,"ssd.live/ssds/crucial-bx500-2tb-25-sata",318,66],
 "6a8edcbe":[599.99,0,"ssd.live/ssds/teamgroup-t-force-g50-4tb-m2-2280-nvme-pcie-40",346,93],
 "2bff6313":[229.99,5,"ssd.live/ssds/samsung-9100-pro-1tb-m2-2280-nvme-pcie-50",353,8],
@@ -609,11 +609,11 @@ x: {"10606384":[359.99,0,"ssd.live/ssds/lexar-nm1090-2tb-m2-2280-nvme-pcie-50",3
 "ff46047e":[229.99,1,"ssd.live/ssds/pny-cs900-2tb-25-sata",346,87],
 "fa552202":[699.99,3,"ssd.live/ssds/crucial-t710-4tb-m2-2280-nvme-pcie-50-with-heatsink",353,13],
 "5531a3d5":[399.99,0,"ssd.live/ssds/crucial-bx500-4tb-25-sata",339,51],
-"132460e0":[37.99,0,"ssd.live/ssds/crucial-p3-plus-500gb-m2-2280-nvme-pcie-40",348,81],
+
 "f9425a41":[196.99,1,"ssd.live/ssds/crucial-p3-plus-2tb-m2-2280-nvme-pcie-40",349,12],
 "19174a92":[279.99,1,"ssd.live/ssds/kingston-nv3-2tb-m2-2280-nvme",353,16],
 "5f20fef5":[94.59,1,"ssd.live/ssds/kingston-a400-480gb-25-sata",332,69],
-"4ff3903c":[129.99,1,"ssd.live/ssds/kingston-a400-960gb-25-sata",325,18],
+"4ff3903c":[189.99,3,"ssd.live/ssds/kingston-a400-960gb-25-sata",358,18],
 "6c2b000c":[99.99,2,"ssd.live/ssds/kingston-nv3-500gb-m2-2280-nvme",332,47],
 "371c584c":[1379.99,1,"ssd.live/ssds/samsung-870-qvo-8tb-25-sata-2",339,63],
 "b5b7d1ab":[719.99,0,"ssd.live/ssds/lexar-nm1090-4tb-m2-2280-nvme-pcie-50",346,56],
@@ -678,7 +678,7 @@ x: {"10606384":[359.99,0,"ssd.live/ssds/lexar-nm1090-2tb-m2-2280-nvme-pcie-50",3
 "c6ebf828":[489.99,0,"hdd.live/drives/western-digital-red-pro-10tb-35-7200-rpm-sata",353,45],
 "6f00492e":[779.99,0,"hdd.live/drives/toshiba-n300-pro-18tb-35-7200-rpm-sata",353,71],
 "214dc60a":[799.99,0,"hdd.live/drives/western-digital-gold-18tb-35-7200-rpm-sata",353,31],
-"de8ea285":[254.99,0,"hdd.live/drives/western-digital-black-p10-game-drive-4tb-external-hard-drive",339,94],
+
 "2d379b79":[499.99,2,"hdd.live/drives/seagate-skyhawk-ai-35",353,80],
 "a95db4aa":[509.99,0,"hdd.live/drives/western-digital-wd-purple-pro-10tb-35",339,38],
 "3b069510":[1519.99,11,"hdd.live/drives/seagate-exos-m-30tb-35-7200-rpm-sata",353,88],
@@ -815,7 +815,7 @@ x: {"10606384":[359.99,0,"ssd.live/ssds/lexar-nm1090-2tb-m2-2280-nvme-pcie-50",3
 "p29225":[519.99,5,"rams.live/memory/pny-epic-x-32gb-2x16gb-ddr5-5600-cl46",353,71],
 "p29422":[449.99,5,"rams.live/memory/gigastone-32gb-2x16gb-ddr5-6000-cl40",325,70],
 "p29791":[447.99,5,"rams.live/memory/kingspec-oneboom-templar-32gb-2x16gb-ddr5-6000-cl30",346,60],
-"p39112":[692.99,5,"rams.live/memory/corsair-dominator-64gb-2x32gb-ddr5-6000-cl32",336,25],
+
 "p39804":[2699.99,3,"rams.live/memory/corsair-vengeance-128gb-2x64gb-ddr5-5600-cl40",353,82],
 "5e0778d7":[244.99,1,"pccase.live/cases/lian-li-o11-dynamic-evo-xl-rgb-full-tower-black",353,56],
 "5e00115c":[239.99,3,"pccase.live/cases/lian-li-o11-dynamic-evo-xl-rgb-full-tower-white",346,69],

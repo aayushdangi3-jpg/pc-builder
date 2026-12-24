@@ -74,7 +74,8 @@ radiator: ['Where the processor’s heat meets the air.', 'Warm coolant flows th
 
 fans: ['Three matching 120 mm fans.', 'They link edge to edge and share a single cable for power and lighting. Side and bottom fans bring cool air in, while the top and rear fans push warm air out.', [['Size', '120 × 25 mm each'], ['Lighting', 'Addressable RGB']]],
 fan: ['A 120 mm RGB case fan.', 'Air speeds up through the tight gap between blade tips and frame. The frosted blades pick up the colour from the ring around them.', [['Size', '120 × 120 × 25 mm'], ['Blades', '9'], ['Connector', '4-pin PWM']]],
-'fan-pads': ['Soft corners that absorb vibration.', 'Rubber between the fan and the case stops the hum of the motor from turning the whole panel into a speaker.', [['Material', 'Silicone rubber']]],
+'fan-screen': ['A round screen in the middle of the fan.', 'It sits on the fixed part of the hub, so the picture stays still while the blades turn around it. Software sets what it shows.', [['Size', '1.6 inch']]],
+  'fan-pads': ['Soft corners that absorb vibration.', 'Rubber between the fan and the case stops the hum of the motor from turning the whole panel into a speaker.', [['Material', 'Silicone rubber']]],
 'fan-light': ['LEDs behind a frosted ring.', 'Each LED has its own tiny driver, so every one can show a different colour. That is how the colours appear to travel.', [['LEDs', '24 in this model'], ['Voltage', '5 V']]],
 'fan-rotor': ['The only part that moves.', 'A ring of magnets inside the hub is pushed round by the coils. The blades are curved and swept to move air quietly.', [['Blades', '9'], ['Magnet', 'Ring in the hub']]],
 'fan-frame': ['Holds the motor and shapes the airflow.', 'Struts at the back hold the motor still. They are angled so that the blades never pass one all at once, which would make a whine.', [['Hole spacing', '105 mm']]],

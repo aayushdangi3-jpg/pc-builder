@@ -64,16 +64,18 @@ function buildRadiator2(root, C) {
 }
 const FI = fan => fan === 12 ? 0 : fan;
 function fanSet(root, id, name, n, size, at, rot, ex, dir) {
-  say('fans-' + id, n + ' matching fans.', { 'fans-top': 'They push air through the radiator and out of the top of the case.', 'fans-front': 'They pull cool air in through the front.', 'fans-side': 'They pull cool air in beside the motherboard.', 'fans-bottom': 'They pull cool air in from under the case.' }[id], [['Size', `${size * 10} × 25 mm each`], ['Lighting', TH.fk === 'rgb' ? 'Addressable RGB' : 'None']]);
+  const S = TH.fs; if (S) size = 12;
+  say('fans-' + id, S ? S.about : n + ' matching fans.', { 'fans-top': 'They push air through the radiator and out of the top of the case.', 'fans-front': 'They pull cool air in through the front.', 'fans-side': 'They pull cool air in beside the motherboard.', 'fans-bottom': 'They pull cool air in from under the case.' }[id], S ? [['Model', S.brand + ' ' + S.line], ['Size', `120 × ${S.th} mm each`], ['Blades', S.blades], ['Top speed', S.rpm.toLocaleString('en') + ' rpm'], ['Lighting', S.lit ? 'Addressable RGB' : 'None']] : [['Size', `${size * 10} × 25 mm each`], ['Lighting', TH.fk === 'rgb' ? 'Addressable RGB' : 'None']]);
   const g = node(root, id, name, { info: 'fans-' + id, at, rot, ex, pose: [0, 0, 0], view: [.4, .3, 1] });
-  for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2, p = dir ? [0, o * (size + .02), 0] : [o * (size + .02), 0, 0], f = buildFan(g, `${id}-${i + 1}`, `Fan ${i + 1}`, { at: p, ex: dir ? [0, o * 4, 0] : [o * 4, 0, 0] }); f.scale.set(size / 12, size / 12, 1); }
+  for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2, p = dir ? [0, o * (size + .02), 0] : [o * (size + .02), 0, 0], f = buildFan(g, `${id}-${i + 1}`, `Fan ${i + 1}`, { at: p, ex: dir ? [0, o * 4, 0] : [o * 4, 0, 0], ...(S ? { dir } : {}) }); f.scale.set(size / 12, size / 12, 1); }
 }
 function buildFans2(root, C) {
-  const k = C.case, a = C.cooler; if (a.k === 'aio') { fanTheme(a); fanSet(root, 'fans-top', 'Radiator fans', a.n, a.fan, [C.radX, 40.75 - k.drop, a.fan === 14 ? 10.1 : 10], [H, 0, 0], [0, 13, 0]); }
-  TH.fan = k.white ? cm('fanW', 0xe4e6e9, 0, .45) : M.plastic; TH.w = k.white ? 1 : 0; TH.fk = k.led ? 'rgb' : 'plain';
-  if (k.type === 'dual') { fanSet(root, 'fans-side', 'Side intake fans', 3, 12, k.style === 'angle' ? [k.F - 6, sideY(k), k.Z - 6] : [k.F - 8.9, sideY(k), .5], k.style === 'angle' ? [0, PI / 4, 0] : [0, 0, 0], [24, 0, 10], 1); fanSet(root, 'fans-bottom', 'Bottom intake fans', 3, 12, [k.F > 18 ? -1.5 : -4, k.floor + 4.35, 9.8], [-H, 0, 0], [0, 0, 27]); }
-  else if (k.front) fanSet(root, 'fans-front', 'Front intake fans', k.front, k.fanS, [k.F - 1.75, k.front * k.fanS > k.T - k.sh ? (k.y0 + k.T + .4) / 2 : (k.sh + k.T) / 2, (k.Z + k.zb) / 2 + .2], [0, H, 0], [16, 0, 0], 1);
-  buildFan(root, 'fan-rear', 'Rear exhaust fan', { at: [-21.7, 32, 10.7], rot: [0, H, 0], ex: [-20, 0, 6], pose: [0, 0, 0] });
+  const k = C.case, a = C.cooler, F = C.fans.id === 'stock' ? null : C.fans, s = fanSpots(C), dz = F ? (F.th - 25) / 20 : 0; TH.fs = s.top ? F : null;
+  if (a.k === 'aio') { fanTheme(a); fanSet(root, 'fans-top', 'Radiator fans', a.n, a.fan, [C.radX, 40.75 - k.drop - (s.top ? dz : 0), a.fan === 14 ? 10.1 : 10], [H, 0, 0], [0, 13, 0]); }
+  TH.fan = k.white ? cm('fanW', 0xe4e6e9, 0, .45) : M.plastic; TH.w = k.white ? 1 : 0; TH.fk = k.led ? 'rgb' : 'plain'; TH.fs = F;
+  if (s.side) fanSet(root, 'fans-side', 'Side intake fans', 3, 12, k.style === 'angle' ? [k.F - 6, sideY(k), k.Z - 6] : [k.F - 8.9, sideY(k), .5 + dz], k.style === 'angle' ? [0, PI / 4, 0] : [0, 0, 0], [24, 0, 10], 1); if (s.bottom) fanSet(root, 'fans-bottom', 'Bottom intake fans', 3, 12, [k.F > 18 ? -1.5 : -4, k.floor + 4.35 + dz, 9.8], [-H, 0, 0], [0, 0, 27]);
+  if (s.front) fanSet(root, 'fans-front', 'Front intake fans', s.front, k.fanS, [k.F - 1.75 - dz, s.front * (F ? 12 : k.fanS) > k.T - k.sh ? (k.y0 + k.T + .4) / 2 : (k.sh + k.T) / 2, (k.Z + k.zb) / 2 + .2], [0, H, 0], [16, 0, 0], 1);
+  if (s.rear) buildFan(root, 'fan-rear', 'Rear exhaust fan', { at: [-21.7 + dz, 32, 10.7], rot: [0, H, 0], ex: [-20, 0, 6], pose: [0, 0, 0] }); TH.fs = null;
 }
 function buildAir(root, C) {
   fanTheme(C.cooler); const a = C.cooler, dark = /black|dark|digital|chromax/i.test(a.line) || a.brand === 'be quiet!', FM = a.tone === 'w' ? cm('finW', 0xe2e5e9, .3, .4, { side: 2 }) : dark && a.tone !== 'n' ? cm('finK', 0x2a2c30, .6, .42, { side: 2 }) : M.finAlu; TH.sink = a.tone === 'w' ? cm('sinkW', 0xdfe2e6, .25, .4) : /Noctua/.test(a.brand) && !dark ? M.finAlu : M.sink; const low = a.k === 'low', s = a.fan, cx = MB[0] + C.mobo.cx, g = node(root, 'cooler', a.name, { at: [cx, 30.45, 1.62], ex: [0, 3, 38], view: [.8, .4, .9], xview: [.6, .6, .9] });

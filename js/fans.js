@@ -1,12 +1,13 @@
 /* Draws the real fans from fanlist.js. Same axes as buildFan: 12 cm square, front face towards +z. */
 function cg(key, base, o) { if (!M[key]) { const m = base.clone(); m.onBeforeCompile = base.onBeforeCompile; m.setValues(o); m.userData = { ...base.userData }; M[key] = m; } return M[key]; }
 const FHUE = { noc: [0xbfa983, 0x4a281b, 0x4a281b], nocr: [0x62666c, 0x34373c, 0x44484e], noci: [0x141517, 0x1b1c1f, 0x6a3d2a], t30: [0x44474c, 0x585c62, 0x3a3c40] };
+function mirrorX(g) { if (g.index) g = g.toNonIndexed(); g.scale(-1, 1, 1); for (const a of Object.values(g.attributes)) for (let i = 0; i < a.count; i += 3) for (let c = 0; c < a.itemSize; c++) { const p = (i + 1) * a.itemSize + c, q = p + a.itemSize, t = a.array[p]; a.array[p] = a.array[q]; a.array[q] = t; } return g; }
 function buildRealFan(parent, id, name, o) {
   const S = TH.fs, K = S.look, w = S.tone === 'w', up = o.dir ? 1 : 0, t = S.th / 20, hue = FHUE[K], { dir, ...no } = o;
   const lian = /^(slinf|tl|tllcd|slw)$/.test(K), FR = hue ? cm('ffr' + K, hue[0], .05, .5) : w ? cm('fanW2', 0xa9acb1, 0, .55) : cm('ffk', 0x17181b, .05, .5), PAD = hue ? cm('fpd' + K, hue[2], 0, .8) : w ? cm('fpw', 0x9b9ea3, 0, .7) : M.rubber;
   const lit = /^(qx|rx|core|arc|tlc|mob|lwx|d30|nzu)$/.test(K), half = K === 'slinf' || K === 'duo' || K === 'lx';
   const BL = lit ? cg('fbl' + (K === 'lwx' ? 'm' : ''), M.rgbDim, { color: 0x9a9ca2, emissiveIntensity: K === 'lwx' ? .55 : .85, side: 2, roughness: .35 }) : half ? cg('fbh' + (w || K === 'duo' ? 'w' : ''), M.rgbDim, { color: w || K === 'duo' ? 0xb4b7bc : 0x3a3c40, emissiveIntensity: w || K === 'duo' ? .28 : .3, side: 2 }) : hue ? cm('fb' + K, hue[1], K === 't30' ? .15 : 0, .5, { side: 2 }) : w ? cm('bladeW2', 0xa9acb1, 0, .45, { side: 2 }) : cm('bladeK', 0x1b1c1f, 0, .42, { side: 2 });
-  const f = node(parent, id, name, { info: 'fan', view: [.55, .35, 1], xview: [1, .35, .7], ...no }), key = K + S.tone + up;
+  const f = node(parent, id, name, { info: 'fan', view: [.55, .35, 1], xview: [1, .35, .7], ...no }), key = K + S.tone + up + (S.rev ? 'r' : '');
   const part = (k, nm, ex, make) => { const g = node(f, `${id}-${k}`, nm, { info: 'fan-' + k, ex: [0, 0, ex * 1.3], view: [.5, .3, 1] }), h = proto('rf-' + k + key, () => { const b = new Batch(), q = new THREE.Group(); make(b, q); q.add(b.done()); q.rotation.z = up ? H : 0; const r = new THREE.Group(); r.add(q); return r; }); g.add(h); return h; };
   const line = (b, m, p, wd, z, d) => { for (let i = 1; i < p.length; i++) { const [a, c] = [p[i - 1], p[i]], L = Math.hypot(c[0] - a[0], c[1] - a[1]); b.box(m, L + wd * .6, wd, d, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, z, .02, 0, 0, Math.atan2(c[1] - a[1], c[0] - a[0])); } };
   const back = -up * H, oct = (x, y, k) => [[-x, y - k], [-x + k, y], [x - k, y], [x, y - k]], sides = [-1, 1];
@@ -38,7 +39,7 @@ function buildRealFan(parent, id, name, o) {
   const sweep = { t30: .95, nzp: .62, duo: .3, core: .22, noc: .5, nock: .5, nocr: .55, noci: .42, sw4: .6, arc: .7, arp: .7, mob: .85, lwx: .55, nzu: .8 }[K] ?? .55, tip = { slinf: 5.25, tl: 5.3, tllcd: 5.3, slw: 5.3, duo: 5.4, nzu: 5.25, d30: 5.25 }[K] ?? 5.5, hub = { arc: 2.1, arp: 2.1, t30: 2.15, tllcd: 2.25, tl: 2.1, tlc: 1.6, core: 1.95, mob: 1.75, noc: 1.95, nock: 1.95, sw4: 2.2 }[K] ?? 1.9;
   const rot = part('rotor', 'Blades and hub', 2, (b, q) => {
     const spin = new THREE.Group(); spin.name = 'spin'; const a = new Batch(), ring = /^(arc|arp|mob)$/.test(K), HM = lit || half || K === 'ax' ? K === 'rx' || K === 'arc' || K === 'tlc' || K === 'lwx' || K === 'ax' || K === 'qx' || K === 'lx' ? M.plastic : K === 'mob' ? BL : FR : K === 'nzp' ? FR : BL;
-    a.add(BL, bladeGeo(S.blades, hub - .1, ring ? 5.32 : tip, t * 1.45, { sweep: -sweep, frac: { t30: .74, nzp: .84, core: .66, duo: .62, sw4: .86, noci: .9, nzu: .8 }[K] ?? .95, camber: .16 }), 0, 0, -.05); if (ring) a.ring(BL, 5.46, 5.36, t * 1.3, 0, 0, -.05, 'z', 72);
+    a.add(BL, (S.rev ? mirrorX : g => g)(bladeGeo(S.blades, hub - .1, ring ? 5.32 : tip, t * 1.45, { sweep: -sweep, frac: { t30: .74, nzp: .84, core: .66, duo: .62, sw4: .86, noci: .9, nzu: .8 }[K] ?? .95, camber: .16 })), 0, 0, -.05); if (ring) a.ring(BL, 5.46, 5.36, t * 1.3, 0, 0, -.05, 'z', 72);
     if (K === 'sw4') for (let i = 0; i < S.blades; i++) for (let k = 0; k < 4; k++) { const an = i * PI * 2 / S.blades - .12 - k * .14; a.box(M.grey, .035, .5, .03, Math.cos(an) * (4.2 + k * .1), Math.sin(an) * (4.2 + k * .1), .32 - k * .1, 0, 0, 0, an - .5); }
     if (K === 'noc' || K === 'nock') for (let i = 0; i < 24; i++) { const an = i * PI / 12; a.box(HM, .12, .1, t * 1.1, Math.cos(an) * hub, Math.sin(an) * hub, 0, 0, 0, 0, an); }
     a.cyl(HM, hub, t * 1.6, 0, 0, .05, 'z', 56, hub * .985); const zt = t * .85 + .06;
@@ -51,7 +52,7 @@ function buildRealFan(parent, id, name, o) {
     const lab = { noc: ['noctua', '#d9c6a4'], nock: ['noctua', '#8a8e94'], nocr: ['noctua', '#9a9ea4'], noci: ['noctua', '#a88a6a'], arc: ['ARCTIC', '#8d9197'], arp: ['ARCTIC', '#7b8087'], rx: ['CORSAIR', '#c9ccd1'], qx: ['CORSAIR', '#c9ccd1'], lx: ['CORSAIR', '#c9ccd1'], duo: ['NZXT', '#8b8f96'], tlc: ['TR', '#e3e5e8'], lwx: ['be quiet!', '#b9bdc3'], sw4: ['be quiet!', '#8d9197'], ax: ['MONTECH', '#b9bdc3'] }[K];
     if (lab) decal(spin, hub * 1.7, hub * .7, (c, W, h) => fitTxt(c, lab[0], W / 2, h / 2, h * .62, W * .88, { f: 'Arial', w: 700, c: lab[1] }), [0, 0, zt + .05], [0, 0, 0], { s: 120 }); q.add(spin);
   });
-  rot.traverse(x => { if (x.name === 'spin') PC.spin.push({ g: x, v: -7 - S.rpm / 700, n: f.userData.n }); });
+  rot.traverse(x => { if (x.name === 'spin') PC.spin.push({ g: x, v: (S.rev ? 1 : -1) * (7 + (S.rpm || 2000) / 700), n: f.userData.n }); });
   if (K === 'tllcd') part('screen', '1.6 inch screen', 5.6, (b, q) => { b.ring(FR, 2.05, 1.72, .16, 0, 0, t - .06, 'z', 56).cyl(M.lens, 1.74, .08, 0, 0, t - .05, 'z', 56); decal(q, 3.3, 3.3, (c, W) => { c.beginPath(); c.arc(W / 2, W / 2, W * .48, 0, 7); c.fillStyle = '#05070a'; c.fill(); c.lineCap = 'round'; c.lineWidth = W * .1; c.strokeStyle = '#4a3410'; c.beginPath(); c.arc(W / 2, W / 2, W * .4, 0, 7); c.stroke(); c.strokeStyle = '#c4e06a'; c.beginPath(); c.arc(W / 2, W / 2, W * .4, -PI * .7, -.1); c.stroke(); txt(c, '30°C', W / 2, W * .51, W * .24, { f: 'Arial' }); txt(c, 'GPU', W / 2, W * .32, W * .09, { f: 'Arial', c: '#ccc' }); txt(c, 'TEMP', W / 2, W * .7, W * .09, { f: 'Arial', c: '#ccc' }); }, [0, 0, t + .01], [0, 0, back], { glow: 1.1, s: 130 }); });
   /* frame */
   part('frame', 'Frame', -7.5, (b, q) => {

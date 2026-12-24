@@ -35,7 +35,7 @@ function solve(a) {
     const base = g.p + q.p + store.p; if (base >= lim()) break; const gp = CAT.gpu[g.o.gpu], w = Math.max(gp.psu, q.c.o.ppt + gp.tdp + 60);
     for (const s of psus.filter(x => x.o.w >= w).slice(0, 60)) { if (base + s.p >= lim()) break; let hit = 0;
       for (const cs of cases) { if (base + s.p + cs.p >= lim()) break; if (!cs.o.psu.includes(s.o.f) || !cs.o.forms.includes(q.m.o.f)) continue;
-        const b = { cpu: q.c.o.id, mobo: q.m.o.id, gpu: gp.id, design: g.o.id, ram: q.r.o.id, cooler: q.k.o.id, case: cs.o.id, psu: s.o.id, m2a: store === ssd ? ssd.o.id : 'none', m2b: 'none', m2c: 'none', d1: store === ssd ? 'none' : sata.o.id, d2: 'none', fans: 'stock', fpos: 'all' }; let fp = 0;
+        const b = { cpu: q.c.o.id, mobo: q.m.o.id, gpu: gp.id, design: g.o.id, ram: q.r.o.id, cooler: q.k.o.id, case: cs.o.id, psu: s.o.id, m2a: store === ssd ? ssd.o.id : 'none', m2b: 'none', m2c: 'none', d1: store === ssd ? 'none' : sata.o.id, d2: 'none', fans: 'stock', fpos: 'all', fx: null, fd: null }; let fp = 0;
         if (rgb || white || cs.o.bare) { if (!rgb && !white) b.fpos = 'rear'; const c0 = context(b), f = fans.map(x => ({ o: x.o, p: x.p * Math.ceil(fanCount(c0, x.o) / x.o.pack) })).sort((x, y) => x.p - y.p)[0]; if (!f) continue; b.fans = f.o.id; fp = f.p; }
         const p = base + s.p + cs.p + fp; if (p >= lim()) continue; if (SLOTS.some(([k]) => lockReason(k, b[k], b)) || checks(context(b)).some(x => x.lvl === 'bad' || /slow down|below the|tight/.test(x.text))) continue; best = { b, p }; hit = 1; break; }
       if (hit) break; }

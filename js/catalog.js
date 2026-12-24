@@ -162,6 +162,8 @@ const GEN = s => ({ AM5: 5, AM4: 4, 'AM3+': 2, LGA1851: 5, LGA1700: 5, LGA1200: 
 /* AMD FX and Core i chips on these boards were sold before M.2 slots were common */
 CAT.mobo = byId(DB.mobo.map(([id, brand, name, sock, chipset, f, , max, m2, sata, tone, wifi, mpn, ddr], i) => { const s = DB.mobo[i][6], amd = sock[0] === 'A', F = { A: ATX, M: MATX, I: ITX }[f], label = (/TOMAHAWK|MORTAR|CARBON|EDGE|GODLIKE|\bACE\b|UNIFY|TAICHI|STEEL LEGEND|PHANTOM|NOVA|RIPTIDE|LIVEMIXER|CHALLENGER|AORUS|AERO|EAGLE|PROART|ROG|TUF|PRIME|ROCK|NITRO|PULSE|GAMING|PRO\b/i.exec(name) || [chipset])[0].toUpperCase();
   return { id, brand, name: brand + ' ' + name, line: name, label, logo: chipset, chipset, sock, ...F, dimm: s === 2 && f !== 'I' ? [F.dimm[1], F.dimm[3]] : s === 2 ? F.dimm : F.dimm, max: max >= 16 && max || (s || 2) * (ddr > 4 ? 64 : ddr > 3 ? 32 : 8), m2: [...m2].map(Number), sata, tone, white: tone === 'w', wifi, oc: +(amd ? !/^A[3-6]20|B840/.test(chipset) : chipset[0] === 'Z'), ddr, slotGen: /^(B550|X570|[ZBH]5)/.test(chipset) ? 4 : /^(A520|A320|B350|X370|B450|X470)/.test(chipset) ? 3 : /^(A620|B840|B650$|X670$)/.test(chipset) ? 4 : GEN(sock), old: ddr < 5 || !/^(B8|X8|Z8|H8)/.test(chipset), mpn }; }).filter(o => known('mobo', o)));
+/* For some new boards the source lists only the Wi-Fi socket (PCIe 2.0) and no SSD slots. One is set from the maker's page; the rest get the least such a board has, marked m2min. */
+for (const m of Object.values(CAT.mobo)) if (/AM5|LGA1851/.test(m.sock) && m.m2.join() === '2') { if (m.name.endsWith('B850 TOMAHAWK MAX WIFI II')) m.m2 = [5, 5, 4, 4]; else { m.m2 = m.chipset[0] === 'H' ? [4] : m.f === 'ITX' ? [5] : [5, 4]; m.m2min = 1; } }
 
 CAT.ram = byId(DB.ram.map(([id, brand, series, n, gb, sp, cl, rgb, tone, h, mpn, ddr]) => ({ id, brand, series, name: `${brand} ${series} ${n * gb} GB (${n} × ${gb}) DDR${ddr}-${sp} CL${cl}`, n, gb, sp, cl, ddr, old: ddr < 5, rgb, tone, white: tone === 'w', h: (h || (/dominator/i.test(series) ? 57 : /trident/i.test(series) ? 44 : rgb ? 43 : /value|kvr|ct\d|signature|elite/i.test(series) ? 31 : 34)) / 10, mpn })).filter(o => known('ram', o)));
 
@@ -189,7 +191,7 @@ CAT.case = byId(DB.cases.flatMap(c => c.cs.map(([id, tone, mpn]) => ({ id, brand
 
 for (const c of Object.values(CAT.case)) { c.one = c.line === 'O11 Vision-M'; c.bare = !c.one && /^(O11|HS 420|Y70)/.test(c.line); } // one: a single rear fan in the box; bare: none
 /* 'stock' stands for whatever the case comes with; it has no price of its own */
-CAT.fans = byId([{ id: 'stock', brand: '', line: '', name: 'Fans the case comes with', pack: 1 }, ...FANS.map(([id, brand, line, pack, price, store, url, day, tone, look, lit, th, rpm, blades, about], rank) => ({ id, brand, line, name: `${brand} ${line}`, pack, price, store, url, day, tone, white: tone === 'w', look, lit, rgb: lit, th, rpm, blades, about, rank: rank + 1 }))]);
+CAT.fans = byId([{ id: 'stock', brand: '', line: '', name: 'Fans the case comes with', pack: 1 }, ...FANS.map(([id, brand, line, pack, price, store, url, day, tone, look, lit, th, rpm, blades, about, rev], rank) => ({ id, brand, line, name: `${brand} ${line}`, pack, price, store, url, day, tone, white: tone === 'w', look, lit, rgb: lit, th, rpm, blades, about, rev: rev || 0, rank: rank + 1 }))]);
 CAT.psu = byId(DB.psu.map(([id, brand, line, w, sfx, eff, mod, len, hp, tone, mpn]) => ({ id, brand, line, name: `${brand} ${line} ${w} W`, w, f: sfx ? 'SFX' : 'ATX', eff: eff || 'Not listed', mod, len: (len || (sfx ? 100 : 160)) / 10, hp, tone, mpn })));
 const cap = g => g >= 1000 ? (Math.round(g / 100) / 10 % 1 > .1 ? Math.round(g / 100) / 10 : Math.round(g / 1000)) + ' TB' : g + ' GB', none = { id: 'none', brand: '', line: '', name: 'Empty', tb: 0 };
 CAT.m2 = byId([none, ...DB.m2.map(([id, brand, line, gb, gen, mpn]) => ({ id, brand, line, name: `${brand} ${line} ${cap(gb)}`, tb: gb / 1000, cap: cap(gb), gen, sp: gen === 5 ? 14 : gen === 4 ? 7 : 3.5, old: gen < 4, mpn })).filter(o => known('m2', o))]);
@@ -198,9 +200,9 @@ CAT.drive = byId([none, ...[['ssd', DB.sata], ['hdd', DB.hdd]].flatMap(([k, l]) 
 const SLOTS = [['cpu', 'Processor', 'cpu'], ['mobo', 'Motherboard', 'mobo'], ['gpu', 'Graphics chip', 'gpu'], ['design', 'Graphics card', 'design'], ['ram', 'Memory', 'ram'], ['cooler', 'CPU cooler', 'cooler'], ['case', 'Case', 'case'], ['fans', 'Case fans', 'fans'], ['psu', 'Power supply', 'psu'], ['m2a', 'M.2 slot 1', 'm2'], ['m2b', 'M.2 slot 2', 'm2'], ['m2c', 'M.2 slot 3', 'm2'], ['d1', 'Drive bay 1', 'drive'], ['d2', 'Drive bay 2', 'drive']];
 /* first product whose name matches, so presets survive a data refresh */
 const find = (cat, re, ok = () => true) => { const l = Object.values(CAT[cat]), o = l.find(x => re.test(x.name) && ok(x)) || l.find(ok) || l.find(x => re.test(x.name)) || l[l.length - 1]; return o.id; };
-const S2 = (o) => ({ m2b: 'none', m2c: 'none', d1: 'none', d2: 'none', fans: 'stock', fpos: 'all', ...o });
+const S2 = (o) => ({ m2b: 'none', m2c: 'none', d1: 'none', d2: 'none', fans: 'stock', fpos: 'all', fx: null, fd: null, ...o });
 const PRESETS = {
-  'High end': S2({ cpu: '9800x3d', mobo: find('mobo', /ASUS ROG STRIX X870E-E/), gpu: '5090', design: find('design', /Founders/, x => x.gpu === '5090'), ram: find('ram', /Trident Z5 Neo RGB 32/, x => x.ddr === 5 && x.n === 2 && x.gb === 16), cooler: find('cooler', /NZXT Kraken Elite 360 RGB/, x => x.n === 3 && !x.white && x.tone === ''), case: find('case', /O11 Dynamic EVO XL, Black/), psu: find('psu', /Corsair RM1000x/, x => x.w === 1000 && !/SHIFT/.test(x.name)), m2a: find('m2', /Samsung 9100 Pro.* 2 TB/i, x => x.gen === 5), fans: 'f-slinf' }),
+  'High end': S2({ cpu: '9800x3d', mobo: find('mobo', /ASUS ROG STRIX X870E-E/), gpu: '5090', design: find('design', /Founders/, x => x.gpu === '5090'), ram: find('ram', /Trident Z5 Neo RGB 32/, x => x.ddr === 5 && x.n === 2 && x.gb === 16), cooler: find('cooler', /NZXT Kraken Elite 360 RGB/, x => x.n === 3 && !x.white && x.tone === ''), case: find('case', /O11 Dynamic EVO XL, Black/), psu: find('psu', /Corsair RM1000x/, x => x.w === 1000 && !/SHIFT/.test(x.name)), m2a: find('m2', /Samsung 9100 Pro.* 2 TB/i, x => x.gen === 5), fans: 'f-slinf', fx: { side: ['f-slinfr', 'f-slinfr', 'f-slinfr'], bottom: ['f-slinfr', 'f-slinfr', 'f-slinfr'], rear: ['f-slinf'] } }),
   'All white': S2({ fans: 'f-duow', cpu: '285k', mobo: find('mobo', /Z890/, x => x.sock !== 'AM5' && x.f === 'ATX' && x.white && x.dimm.length === 4 && x.m2[0] === 5), gpu: '9070xt', design: find('design', /Steel Legend/, x => x.gpu === '9070xt' && x.tone === 'w'), ram: find('ram', /Vengeance RGB 32 .*6000/, x => x.white && x.n === 2 && x.ddr === 5), cooler: find('cooler', /Kraken Elite 360/, x => x.n === 3 && x.tone === 'w'), case: find('case', /H9 Flow.*White/), psu: find('psu', /850/, x => x.w === 850 && x.tone === 'w' && x.f === 'ATX'), m2a: find('m2', /SN850X.* 2 TB/i, x => x.gen === 4) }),
   'Wood and quiet': S2({ fans: 'f-a12', cpu: '9700x', mobo: find('mobo', /MSI MAG B850 TOMAHAWK/), gpu: '9070', design: find('design', /Pulse/i, x => x.gpu === '9070'), ram: find('ram', /Vengeance 32 /, x => x.n === 2 && x.ddr === 5 && !x.rgb && x.tone === ''), cooler: find('cooler', /NH-U12S chrom/), case: find('case', /North, Char/), psu: find('psu', /be quiet!.*750/, x => x.w === 750 && x.f === 'ATX'), m2a: find('m2', /Crucial T500.* 2 TB/, x => x.gen === 4), d1: find('drive', /IronWolf.* 8 TB/, x => x.k === 'hdd') }),
   'Small': S2({ cpu: '265f', mobo: find('mobo', /ROG STRIX (Z890|B860)-I/, x => x.f === 'ITX' && x.sock !== 'AM5'), gpu: '5070', design: find('design', /Twin Edge/, x => x.gpu === '5070'), ram: find('ram', /Vengeance 32 /, x => x.n === 2 && x.ddr === 5 && !x.rgb), cooler: find('cooler', /Freezer 36/, x => x.k === 'air' && x.h < 16.5), case: find('case', /Prime AP201/), psu: find('psu', /Corsair SF750/, x => x.f === 'SFX' && x.w === 750), m2a: find('m2', /990 Pro.* 2 TB/, x => x.gen === 4) }),
@@ -243,49 +245,80 @@ function context(b) {
   ({ L: C.L, H: C.H, T: C.T, nf: C.nf } = C.design); C.m2 = [b.m2a, b.m2b, b.m2c].map(i => CAT.m2[i]); C.fans = CAT.fans[b.fans] || CAT.fans.stock; C.fpos = b.fpos || 'all'; C.dr = [b.d1, b.d2].map(i => CAT.drive[i]).filter(x => x.tb);
   C.gz = 1.95 + C.H / 2; C.gy = 22.7 - C.T / 2; C.gx0 = -22.4;
   C.radL = C.cooler.k === 'aio' ? C.cooler.n * C.cooler.fan + 3.7 : 0; C.radX = Math.max(-22.7, Math.min(-20.85, C.case.F - .7 - C.radL)) + C.radL / 2;
-  C.plug = C.design.plug; C.load = C.cpu.ppt + C.gpu.tdp + 60 + C.dr.length * 8; return C;
+  C.plug = C.design.plug; C.load = C.cpu.ppt + C.gpu.tdp + 60 + C.dr.length * 8; fanLayout(C); return C;
 }
-/* Where fans go, and how many of each. All real ones here are 120 mm, so three fit where two 140s would. */
-function fanSpots(C, f = C.fans) {
-  const k = C.case, p = f.id === 'stock' ? k.bare ? 'none' : k.one ? 'rear' : 'all' : C.fpos, real = f.id !== 'stock', out = {}, all = p === 'all' || p === 'rad';
-  if (p === 'none') return out; if (all || p === 'in') { if (k.type === 'dual') { out.side = 3; out.bottom = 3; } else if (k.front) out.front = !real || k.fanS === 12 ? k.front : Math.min(3, Math.floor((k.T - k.y0) / 12.05)); }
-  if (all || p === 'rear' || !out.side && !out.front) out.rear = 1; if (p === 'rad' && C.cooler.k === 'aio' && C.cooler.fan === 12) out.top = C.cooler.n; return out;
+/* One entry per place a fan can go: { n, size, ids, dir, rad }. ids holds a fan id, 'stock' (came with the case) or '' (empty).
+   b.fx = the user's own layout by group; groups it does not name follow b.fans and b.fpos. b.fd = changed air directions. rad: these fans sit on the radiator, and '' means the cooler's own fan. */
+const FGROUPS = [['front', 'Front'], ['side', 'Side'], ['bottom', 'Bottom'], ['top', 'Top'], ['rear', 'Rear']];
+const front12 = k => k.fanS === 12 ? k.front : Math.min(3, Math.floor((k.T - k.y0) / 12.05)); // all real fans here are 120 mm
+function fanLayout(C) {
+  const k = C.case, b = C.b, fx = b.fx || {}, fd = b.fd || {}, f = C.fans, real = f.id !== 'stock', p = real ? C.fpos : k.bare ? 'none' : k.one ? 'rear' : 'all', all = p === 'all' || p === 'rad', dual = k.type === 'dual', aio = C.cooler.k === 'aio', out = C.lay = {};
+  const put = (g, n, on, o = {}) => { if (n < 1) return; const a = fx[g]; out[g] = { n, size: 12, dir: fd[g] || (g === 'rear' || g === 'top' ? 'out' : 'in'), ids: Array.from({ length: n }, (_, i) => { const id = a ? a[i] || '' : on ? f.id : ''; return !CAT.fans[id] || id === 'stock' && (k.bare || g === 'top') ? '' : id; }), ...o }; };
+  if (dual) { put('side', 3, all || p === 'in'); put('bottom', 3, all || p === 'in'); }
+  else if (k.front) { const a = fx.front, own = a ? a.length === k.front && a.every(x => !x || x === 'stock') : !real; put('front', own ? k.front : front12(k), all || p === 'in', own ? { size: k.fanS } : {}); }
+  if (aio) { if (C.cooler.fan === 12) put('top', C.cooler.n, p === 'rad', { rad: 1 }); } else { const x1 = dual ? k.F - .8 : Math.min(k.F - .8, k.front ? frontBank(C).x - .1 : 99); put('top', Math.min(3, Math.floor((x1 + 22.7) / 12.04)), false); }
+  put('rear', 1, all || p === 'rear' || !dual && !k.front); return out;
 }
-const fanCount = (C, f = C.fans) => Object.values(fanSpots(C, f)).reduce((a, n) => a + n, 0), fanPacks = C => C.fans.id === 'stock' ? 0 : Math.ceil(fanCount(C) / C.fans.pack);
+/* What to buy: [{ o, n fans, q packs }] */
+function fanBill(C) { const n = {}; for (const l of Object.values(C.lay)) for (const id of l.ids) if (id && id !== 'stock') n[id] = (n[id] || 0) + 1; return Object.entries(n).map(([id, n]) => ({ o: CAT.fans[id], n, q: Math.ceil(n / CAT.fans[id].pack) })); }
+const fanCount = (C, f) => fanBill(context({ ...C.b, fans: f.id, fx: null }))[0]?.n || 0;
 /* Front fans of a tower. Their inner face sits where the maker's card limit is, on a steel bracket (deep = room behind it).
    Some makers quote the limit without front fans; then the fans sit against the front and take some of that room. */
 function frontBank(C) {
-  const k = C.case, n = fanSpots(C).front || (k.type === 'tower' && k.front) || 0; if (!n) return null;
-  const real = C.fans.id !== 'stock', size = real ? 12 : k.fanS, th = real ? C.fans.th / 10 : 2.5, h = n * size, far = k.F - .5 - th; const room = far - k.gx - .15, bracket = room > 0 && room < 12; let x = bracket ? k.gx + .15 : far, y = h > k.T - k.sh ? (k.y0 + k.T + .4) / 2 : (k.sh + k.T) / 2, top = k.T - .8;
+  const k = C.case, l = C.lay.front; if (!l) return null;
+  const n = l.n, size = l.size, th = Math.max(2.5, ...l.ids.map(i => (CAT.fans[i]?.th || 25) / 10)), h = n * size, far = k.F - .5 - th; const room = far - k.gx - .15, bracket = room > 0 && room < 12; let x = bracket ? k.gx + .15 : far, y = h > k.T - k.sh ? (k.y0 + k.T + .4) / 2 : (k.sh + k.T) / 2, top = k.T - .8;
   const end = C.cooler.k === 'aio' ? C.radX + C.radL / 2 + .15 : -99; if (end > x) { top = 39.2 - k.drop; if (top - h >= k.y0 + .3) y = Math.min(y, top - h / 2); else x = Math.max(x, Math.min(far, end)); } // stay clear of a radiator in the top
-  return { n, size, th, h, x, y, top, bracket, on: !!fanSpots(C).front, z: Math.min(k.Z - .5 - size / 2, Math.max(size / 2 + .2, (k.Z + k.zb) / 2 + .2)) };
+  return { n, size, th, h, x, y, top, bracket, on: l.ids.some(Boolean), z: Math.min(k.Z - .5 - size / 2, Math.max(size / 2 + .2, (k.Z + k.zb) / 2 + .2)) };
 }
 const mm = cm => Math.round(cm * 10);
+/* which picks a message depends on, so a half-chosen build is only told about parts it has */
+const NEEDS = { mobo: ['mobo', 'case'], gpu: ['design', 'case'], radiator: ['cooler', 'case'], cooler: ['cooler', 'cpu'], psu: ['psu', 'cpu', 'gpu'], ram: ['ram'], ssd: ['mobo'], case: ['case', 'cooler'] };
 /* Physical and electrical checks. over = [min corner, max corner] of the space that is not there. */
 function checks(C) {
-  const out = [], k = C.case, add = (lvl, part, text, over) => out.push({ lvl, part, text, over }), lim = k.gx - C.gx0, end = C.gx0 + C.L, top = C.gz + C.H / 2, bot = 22.7 - C.T;
+  const out = [], k = C.case, add = (lvl, part, text, over, need = NEEDS[part.split('-')[0]]) => out.push({ lvl, part, text, over, need }), lim = k.gx - C.gx0, end = C.gx0 + C.L, top = C.gz + C.H / 2, bot = 22.7 - C.T;
   if (!k.forms.includes(C.mobo.f)) add('bad', 'mobo', `The ${C.mobo.f === 'ATX' ? 'ATX' : C.mobo.f === 'mATX' ? 'Micro-ATX' : 'Mini-ITX'} board is too big for this case.`, k.type === 'dual' ? null : [[-22.6, 38.5 - C.mobo.h, .3], [-22.6 + C.mobo.w, Math.max(k.sh || k.y0, 38.5 - C.mobo.h), 1.6]]);
-  const bank = frontBank(C); if (C.L > lim) add('bad', 'gpu', `The graphics card is ${mm(C.L - lim)} mm too long. It is ${mm(C.L)} mm and this case fits ${mm(lim)} mm${bank?.on && bank.bracket ? ', so it runs into the front fans' : end < k.F - .4 ? '. It stops short of the front panel here, but the maker keeps that space clear' : ', so it goes through the front'}.`, [[k.gx, bot, 1.9], [end, 22.7, top]]);
-  else if (bank?.on && end > bank.x + .05 && bot < bank.y + bank.h / 2 && 22.7 > bank.y - bank.h / 2) add('bad', 'gpu', `This case takes a card this long only without its front fans. It runs ${Math.max(1, mm(end - bank.x))} mm into them.`, [[bank.x, bot, 1.9], [end, 22.7, top]]);
+  const bank = frontBank(C); if (C.L > lim) add('bad', 'gpu', `The graphics card is ${mm(C.L - lim)} mm too long. It is ${mm(C.L)} mm and this case fits ${mm(lim)} mm${bank?.bracket ? ', so it runs into the front ' + (bank.on ? 'fans' : 'fan bracket') : end < k.F - .4 ? '. It stops short of the front panel here, but the maker keeps that space clear' : ', so it goes through the front'}.`, [[k.gx, bot, 1.9], [end, 22.7, top]]);
+  else if (bank?.on && end > bank.x + .05 && C.lay.front.ids.some((id, i) => { const y = bank.y + (i - (bank.n - 1) / 2) * (bank.size + .02); return id && bot < y + bank.size / 2 && 22.7 > y - bank.size / 2; })) add('bad', 'gpu', `This case takes a card this long only without its front fans. It runs ${Math.max(1, mm(end - bank.x))} mm into them.`, [[bank.x, bot, 1.9], [end, 22.7, top]]);
   if (top > k.Z - .3) add('bad', 'gpu', `The graphics card is ${Math.max(1, mm(top - k.Z + .3))} mm too tall and hits the side glass.`, [[C.gx0, bot, k.Z - .3], [end, 22.7, top + .02]]);
   else if (top > k.Z - 1.4) add('warn', 'gpu', `Only ${mm(k.Z - .3 - top)} mm between the card and the glass. The power plug will be tight.`);
   if (bot < k.gy) add('bad', 'gpu', `The graphics card is ${mm(k.gy - bot)} mm too thick for the space below the slot.`, [[C.gx0, bot, 1.9], [Math.min(end, k.gx), k.gy, top]]);
   if (C.cooler.k === 'aio') { const s = C.cooler.n * C.cooler.fan * 10; if (!k.rads.includes(s)) { const e = C.radX + C.radL / 2, lx = k.id === 'smallgen' ? k.gx + 2.7 : k.F - .5; add('bad', 'radiator', `This case has no room for a ${s} mm radiator. The largest it takes is ${Math.max(...k.rads)} mm.`, [[e > lx ? lx : C.radX - C.radL / 2, 39.4 - k.drop, 3.9], [e, 44.8 - k.drop, 16.1]]); } }
   else {
     let h = C.cooler.h; const raise = C.cooler.big && C.ram.h > 3.8 ? .8 : 0;
-    if (h > k.cool) add('bad', 'cooler', `The cooler is ${mm(h)} mm tall and this case fits ${mm(k.cool)} mm. It pushes through the glass.`, [[-19.5, 23.5, Math.min(k.Z - .25, 1.6 + k.cool)], [-4.5, 37.5, 1.6 + h + .35]]);
-    if (raise) add('warn', 'cooler', 'The front fan sits over the memory. With tall RGB sticks it has to be raised a little.');
+    if (h > k.cool) add('bad', 'cooler', `The cooler is ${mm(h)} mm tall and this case fits ${mm(k.cool)} mm. It pushes through the glass.`, [[-19.5, 23.5, Math.min(k.Z - .25, 1.6 + k.cool)], [-4.5, 37.5, 1.6 + h + .35]], ['cooler', 'case']);
+    if (raise) add('warn', 'cooler', 'The front fan sits over the memory. With tall RGB sticks it has to be raised a little.', null, ['cooler', 'ram']);
   }
   if (C.cooler.w < C.cpu.ppt) add('warn', 'cooler', `The ${C.cpu.name} can draw ${C.cpu.ppt} W and this cooler suits about ${C.cooler.w} W. It will slow down under heavy load.`);
-  if (!k.psu.includes(C.psu.f)) add('bad', 'psu', 'A full-size ATX power supply does not fit here. This case needs the smaller SFX type.', [[k.F - .3, 23, .3], [k.F + 2.4, 38, 16.4]]);
+  if (!k.psu.includes(C.psu.f)) add('bad', 'psu', 'A full-size ATX power supply does not fit here. This case needs the smaller SFX type.', [[k.F - .3, 23, .3], [k.F + 2.4, 38, 16.4]], ['psu', 'case']);
   if (C.psu.w < C.load) add('bad', 'psu', `Not enough power. This build can draw about ${C.load} W and the supply gives ${C.psu.w} W.`);
   else if (C.psu.w < C.gpu.psu) add('warn', 'psu', `${C.psu.w} W is below the ${C.gpu.psu} W advised for this graphics card.`);
-  if (C.plug === '12v' && !C.psu.hp) add('warn', 'psu', 'This power supply has no 12V-2x6 cable, so the card needs the adapter that comes with it.');
-  if (C.cpu.oc && !C.mobo.oc) add('warn', 'mobo', `The ${C.mobo.logo} chipset cannot overclock this processor. It still works at normal speed.`);
+  if (C.plug === '12v' && !C.psu.hp) add('warn', 'psu', 'This power supply has no 12V-2x6 cable, so the card needs the adapter that comes with it.', null, ['psu', 'design']);
+  if (C.cpu.oc && !C.mobo.oc) add('warn', 'mobo', `The ${C.mobo.logo} chipset cannot overclock this processor. It still works at normal speed.`, null, ['cpu', 'mobo']);
   if (C.ram.n === 4) add('warn', 'ram', 'Four sticks often cannot run at their full rated speed. Two larger sticks are safer.');
   C.m2.forEach((m, i) => { if (m.tb && m.gen > C.mobo.m2[i]) add('warn', 'ssd-' + (i + 1), `The drive in M.2 slot ${i + 1} is PCIe ${m.gen}.0 but the slot is ${C.mobo.m2[i]}.0, so it runs at ${C.mobo.m2[i] < m.gen - 1 ? 'a quarter' : 'half'} speed or less.`); });
-  if (k.bare && C.fans.id === 'stock') add('warn', 'case', 'This case is sold without fans. Pick some under Case fans.');
-  if (!C.m2.some(m => m.tb) && !C.dr.length) add('bad', 'mobo', 'There is no storage, so there is nowhere to install an operating system.');
+  const mine = fanBill(C).reduce((t, x) => t + x.n, 0), air = Object.entries(C.lay).flatMap(([, l]) => l.ids.filter(x => x || l.rad).map(() => l.dir)); if (!Object.values(C.lay).some(l => l.ids.some(Boolean))) add('warn', 'case', k.bare ? 'This case is sold without fans. Add some under Case fans.' : 'There are no case fans. Add at least one under Case fans.'); else if (mine < 2) {} else if (!air.includes('out')) add('warn', 'case', 'Every fan blows air in. Set one group to exhaust so the warm air can leave.'); else if (!air.includes('in')) add('warn', 'case', 'Every fan blows air out. Set one group to intake to bring in cool air.');
+  if (!C.m2.some(m => m.tb) && !C.dr.length) add('bad', 'mobo', 'There is no storage, so there is nowhere to install an operating system.', null, ['m2a', 'd1']);
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { known, boardGap, fanCount, fanPacks, fanSpots, frontBank, CAT, SLOTS, PRESETS, lockReason, settle, context, checks };
+/* ---------- picking from nothing: d holds only the slots chosen so far ---------- */
+const most = (cat, f) => Object.values(CAT[cat]).reduce((a, x) => f(x) > f(a) ? x : a).id;
+const EMPTY = { m2a: 'none', ...S2({}) }, FILL = { ...PRESETS['High end'], ...EMPTY, cooler: find('cooler', /Peerless Assassin/), mobo: most('mobo', m => Math.min(m.m2.length, m.m2y.length, 3) * 10 + m.sata), case: most('case', c => Math.min(c.b35, 2) + Math.min(c.b25, 2)) };
+const MUST = ['cpu', 'cooler', 'mobo', 'ram', 'gpu', 'design', 'case', 'psu'], RELY = { mobo: ['cpu'], design: ['gpu'], cooler: ['cpu'], ram: ['mobo'] }, _bf = {};
+/* is there any board that takes every part chosen so far? */
+function boardFor(d) {
+  const c = CAT.cpu[d.cpu], w = CAT.cooler[d.cooler], r = CAT.ram[d.ram], m2 = ['m2a', 'm2b', 'm2c'].reduce((a, k, i) => d[k] && d[k] !== 'none' ? i + 1 : a, 0), dr = ['d1', 'd2'].filter(k => d[k] && d[k] !== 'none').length;
+  return _bf[[c && [c.sock, c.arch], w && [...w.fits].join(), r && [r.ddr, r.n, r.gb], m2, dr].join('|')] ??= Object.values(CAT.mobo).some(m => (!c || c.sock === m.sock && !boardGap(c, m)) && (!w || w.fits.has(m.sock)) && (!r || r.ddr === m.ddr && r.n <= m.dimm.length && r.n * r.gb <= m.max) && m2 <= Math.min(m.m2.length, m.m2y.length) && dr <= m.sata);
+}
+/* Why this part cannot join the parts already chosen, or '' */
+function draftLock(slot, id, d) {
+  const t = { ...d, [slot]: id }, b = { ...FILL, ...t }, rel = s => (RELY[s] || []).every(x => t[x]), nm = s => SLOTS.find(x => x[0] === s)[1].replace('CPU c', 'c').replace(/^M\.2 slot/, 'M.2 drive').replace('Drive bay', 'SATA drive').replace(/^[A-Z](?!\.2|ATA)/, x => x.toLowerCase());
+  if (rel(slot)) { const w = lockReason(slot, id, b); if (w) return w; }
+  for (const [s] of SLOTS) if (s !== slot && t[s] && s !== 'fans' && rel(s)) { const w = lockReason(s, t[s], b); if (w) return `does not work with your ${nm(s)} (${w})`; }
+  if (t.cooler && t.mobo && !t.cpu && !CAT.cooler[t.cooler].fits.has(CAT.mobo[t.mobo].sock)) return `the cooler has no mount for socket ${sockName(CAT.mobo[t.mobo].sock)}`;
+  if (!t.mobo && slot !== 'gpu' && slot !== 'design' && slot !== 'case' && slot !== 'psu' && slot !== 'fans' && !boardFor(t)) return 'no motherboard here takes this together with your other parts';
+  return '';
+}
+const draftChecks = d => checks(context({ ...FILL, ...d })).filter(x => x.need.every(k => d[k]));
+const draftLeft = d => [...MUST.filter(k => !d[k]), ...(['m2a', 'm2b', 'm2c', 'd1', 'd2'].some(k => d[k]) ? [] : ['storage'])];
+const draftBuild = d => ({ ...EMPTY, ...d });
+if (typeof module !== 'undefined') module.exports = { draftLock, draftChecks, draftLeft, draftBuild, known, boardGap, fanCount, fanBill, fanLayout, front12, frontBank, CAT, SLOTS, PRESETS, lockReason, settle, context, checks };

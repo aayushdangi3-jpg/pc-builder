@@ -177,11 +177,11 @@ CAT.cooler = byId(DB.cooler.map(([id, brand, line, aio, h, n, fs, rgb, lcd, tone
    F: front x, Z: glass z, T: top y, y0: inside floor, floor: ground, zb: back z, sh: top of the power supply cover, gx: how far right a card may reach, gy: lowest y for a card */
 function caseBox(c) {
   const [d, w, h] = c.d.map(v => v / 10), k = {}, atx = c.f.includes('A'), cool = c.cool || (c.n === 'CH560' ? 175 : 165);
-  k.F = d - 23.2; k.gx = c.gpu / 10 - 22.4; k.cool = cool / 10; k.T = 46; if (c.n === 'North XL') { return caseBox({ ...c, n: 'XL', d: [503, 240, 509] }); }
-  if (c.type === 'dual') { k.Z = Math.max(17.55 + Math.max(0, w - 28.5) * .4, k.cool + 1.95); k.zb = Math.min(-10.2, k.Z - w); k.floor = Math.min(3.2, 46.6 - h); k.y0 = k.floor + 2; k.sh = null; k.gy = k.floor + 5.8; }
+  k.F = d - 23.2; k.gx = c.gpu / 10 - 22.4; k.cool = cool / 10; k.T = 46; k.drop = 0; if (c.n === 'North XL') { return caseBox({ ...c, n: 'XL', d: [503, 240, 509] }); }
+  if (c.type === 'dual') { k.Z = Math.max(17.55 + Math.max(0, w - 28.5) * .4, k.cool + 1.95); k.zb = Math.min(-10.2, k.Z - w); const dn = Math.min(2.4, Math.max(0, 43.4 - h)); k.T -= dn; k.drop = Math.max(0, dn - 1); k.floor = Math.min(3.2, 46.6 - h); k.y0 = k.floor + 2; k.sh = null; k.gy = k.floor + 5.8; }
   else {
     k.Z = Math.max(w - 2.4, k.cool + 1.95); k.zb = Math.max(-2.4, Math.min(-1.7, k.Z - w)); const cap = c.type === 'front' ? c.f.includes('M') ? 12.6 : 15.4 : atx ? 1 : 4.2; k.y0 = 46.35 - h + (c.type === 'front' ? 1.3 : 2);
-    if (k.y0 > cap) { const dn = Math.min(1, k.y0 - cap); k.T -= dn; k.y0 -= dn; } k.y0 = Math.min(k.y0, cap + (atx ? 1 : 0)); k.floor = k.y0 - 2; k.sh = c.type === 'front' ? null : k.y0 + 9.6; k.gy = k.sh ? k.sh + .15 : k.y0 + .3;
+    if (k.y0 > cap) { const dn = Math.min(2.4, k.y0 - cap); k.T -= dn; k.drop = Math.max(0, dn - 1); k.y0 -= dn; } k.y0 = Math.min(k.y0, cap + (atx ? 1 : 0)); k.floor = k.y0 - 2; k.sh = c.type === 'front' ? null : k.y0 + 9.6; k.gy = k.sh ? k.sh + .15 : k.y0 + .3;
   } return k;
 }
 CAT.case = byId(DB.cases.flatMap(c => c.cs.map(([id, tone, mpn]) => ({ id, brand: c.b, line: c.n, name: `${c.b} ${c.n}`, toneName: c.front === 'wood' && tone === '' ? 'Charcoal, walnut' : c.front === 'wood' ? 'White, oak' : TONE[tone], type: c.type === 'dual' ? 'dual' : 'tower', style: c.front, f: c.f, led: c.type === 'dual' && !/angle/.test(c.front) || /led$/.test(c.front) ? 1 : 0, tone, white: tone === 'w', ...caseBox(c), rads: { 420: [240, 280, 360, 420], 360: [240, 280, 360], 280: [240, 280], 240: [240] }[c.rad], forms: [...c.f].map(q => ({ A: 'ATX', M: 'mATX', I: 'ITX' }[q])), psu: c.type === 'front' && !c.f.includes('M') ? ['SFX'] : ['ATX', 'SFX'], b35: c.type === 'front' ? c.d[0] > 420 ? Math.min(1, c.b35) : 0 : Math.min(2, c.b35), b25: Math.min(2, c.b25), front: c.type === 'tower' ? c.nf : 0, fanS: c.fs, len: c.gpu / 10, size: (c.n === 'North XL' ? [503, 240, 509] : c.d).map(v => Math.round(v)).join(' × ') + ' mm', mpn })).map(o => ({ ...o, name: `${o.name}, ${o.toneName}` }))));
@@ -250,7 +250,7 @@ function checks(C) {
   if (top > k.Z - .3) add('bad', 'gpu', `The graphics card is ${Math.max(1, mm(top - k.Z + .3))} mm too tall and hits the side glass.`, [[C.gx0, bot, k.Z - .3], [end, 22.7, top + .02]]);
   else if (top > k.Z - 1.4) add('warn', 'gpu', `Only ${mm(k.Z - .3 - top)} mm between the card and the glass. The power plug will be tight.`);
   if (bot < k.gy) add('bad', 'gpu', `The graphics card is ${mm(k.gy - bot)} mm too thick for the space below the slot.`, [[C.gx0, bot, 1.9], [Math.min(end, k.gx), k.gy, top]]);
-  if (C.cooler.k === 'aio') { const s = C.cooler.n * C.cooler.fan * 10; if (!k.rads.includes(s)) { const e = C.radX + C.radL / 2, lx = k.id === 'smallgen' ? k.gx + 2.7 : k.F - .5; add('bad', 'radiator', `This case has no room for a ${s} mm radiator. The largest it takes is ${Math.max(...k.rads)} mm.`, e > lx ? [[lx, 39.4, 3.9], [e, 44.8, 16.1]] : [[C.radX - C.radL / 2, 39.4, 3.9], [e, 44.8, 16.1]]); } }
+  if (C.cooler.k === 'aio') { const s = C.cooler.n * C.cooler.fan * 10; if (!k.rads.includes(s)) { const e = C.radX + C.radL / 2, lx = k.id === 'smallgen' ? k.gx + 2.7 : k.F - .5; add('bad', 'radiator', `This case has no room for a ${s} mm radiator. The largest it takes is ${Math.max(...k.rads)} mm.`, [[e > lx ? lx : C.radX - C.radL / 2, 39.4 - k.drop, 3.9], [e, 44.8 - k.drop, 16.1]]); } }
   else {
     let h = C.cooler.h; const raise = C.cooler.big && C.ram.h > 3.8 ? .8 : 0;
     if (h > k.cool) add('bad', 'cooler', `The cooler is ${mm(h)} mm tall and this case fits ${mm(k.cool)} mm. It pushes through the glass.`, [[-19.5, 23.5, Math.min(k.Z - .25, 1.6 + k.cool)], [-4.5, 37.5, 1.6 + h + .35]]);

@@ -69,7 +69,7 @@ function buildCase(root, C) {
   /* ---- structure ---- */
   part('tray', 'Motherboard tray', [0, 0, -6], b => {
     const s = rr(L - .5, hy - .2, .2, cx, cy), G = F > 9 ? [[4.9, 28.2, 1.9, 7], [4.9, Math.max(15.2, lo + 3), 1.9, 4]] : []; for (const q of G) s.holes.push(slot(...q, .6)); s.holes.push(slot(-16.8, 40.3, 5.4, 1.9, .5), slot(-12, 30.5, 9.5, 9.5, .6));
-    if (dual && st !== 'angle') for (const y of [0, 1, 2]) s.holes.push(hole(F - 8.9, sideY(k) + (y - 1) * 12.02, 5.6)); b.ext(TH.caseIn, s, .12, 0, 0, -.12);
+    if (dual && st !== 'angle') for (const y of [0, 1, 2]) s.holes.push(hole(F - 8.9, sideY(k) + (y - 1) * 12.02, 5.6)); b.ext(k.white || ['p'].includes(k.tone) ? TH.caseIn : cm('tray', 0x4a4e55, .25, .6), s, .12, 0, 0, -.12);
     for (const [x, y, w, h] of G) { const q = rr(w + .5, h + .5, .8, x, y); q.holes.push(slot(x, y, w - .3, h - .3, .5)); b.ext(M.rubber, q, .3, 0, 0, -.2, 0, 0, 0, .05); }
     for (const [x, y] of boardHoles(C.mobo)) b.cyl(M.gold, .3, .6, x + MB[0], y + MB[1], .3, 'z', 6); if (dual) b.box(TH.caseIn, L - .5, .8, .8, cx, T - .7, -.5, .05).box(TH.caseIn, .8, hy - .4, .8, F - .8, cy, -.5, .05);
   }, { view: [.3, .2, 1] });

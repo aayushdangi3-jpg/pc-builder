@@ -97,8 +97,8 @@ function buildAIO(root, C) {
   const t = node(a, 'aio-tubes', 'Coolant tubes', { ex: [5, 0, 0], view: [.4, .3, 1] }), b = new Batch();
   for (const [y, z] of [[1.15, 8.5], [-1.15, 11.5]]) {
     const Y = 30.45 + y, q = C.mobo.cx + 1.7, e = C.radX + C.radL / 2 - .95, m = f => -3.9 + q + (e + 3.9 - q) * f;
-    b.tube(M.tubeSleeve, [[-7.5 + q, Y, 4], [-6.3 + q, Y, 5.5], [-3.9 + q, Y + .2, 7.6], [m(.32), Y + .4, 9 + (z - 10) * .5], [m(.7), Y + 1.8, z], [m(.94), Y + 5, z], [e, 39.2, z], [e, 41.2, z]], .56, 90, 16);
-    b.cyl(M.nickel, .66, .9, e, 40.8, z, 'y', 24); b.add(M.nickel, new THREE.CylinderGeometry(.66, .66, .9, 24), -7.25 + q, Y, 4.3, 0, 0, -.72);
+    b.tube(M.tubeSleeve, [[-7.5 + q, Y, 4], [-6.3 + q, Y, 5.5], [-3.9 + q, Y + .2, 7.6], [m(.32), Y + .4, 9 + (z - 10) * .5], [m(.7), Y + 1.8, z], [m(.94), Y + 5, z], [e, 39.2 - C.case.drop, z], [e, 41.2 - C.case.drop, z]], .56, 90, 16);
+    b.cyl(M.nickel, .66, .9, e, 40.8 - C.case.drop, z, 'y', 24); b.add(M.nickel, new THREE.CylinderGeometry(.66, .66, .9, 24), -7.25 + q, Y, 4.3, 0, 0, -.72);
   }
   b.done(t);
 }

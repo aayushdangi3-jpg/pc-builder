@@ -102,17 +102,19 @@ body.starting #start{display:block;background:var(--panel);height:100vh;height:1
 #start .back{color:var(--pink);margin:0 0 14px -10px;padding:0 10px}#start .sum{color:var(--dim);margin:20px 0 0;font-size:15px}#why{margin:0 0 14px;font-size:16px;line-height:1.4}#why b{font-weight:700}#why:empty{display:none}
 @media(max-width:820px),(max-height:500px){body.starting{display:block}body.starting main{position:fixed;inset:0;height:100%}body.starting #start{position:fixed;inset:0;z-index:8;height:auto;padding:calc(22px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}#start h1{font-size:36px;margin-bottom:14px}#start .big button{min-height:72px;font-size:23px}#start h2{margin-top:26px}}
 /* custom build: a parts list first, the PC after */
-body.drafting{display:block}body.drafting main{position:fixed;inset:0;height:100%;visibility:hidden}body.drafting #start{position:fixed;inset:0;z-index:8;height:auto;padding-bottom:0}body.drafting #start>div{max-width:860px;min-height:100%;display:flex;flex-direction:column}
-#start .back{align-self:flex-start}.dr{display:grid;grid-template-columns:150px 1fr 84px;gap:0 12px;align-items:center;border-top:1px solid var(--line);padding:7px 0}.dr>span{font-weight:600}.dr>span small{display:block;color:var(--dim);font-weight:400;font-size:13.5px}.dr .pick{min-height:58px}.dr .add{background:none;border-style:dashed;border-color:#6d646a;color:var(--pink);font-weight:600}.dr .add:disabled{color:var(--dim)}.dr>button:last-child:not(.pick){color:var(--pink);font-size:15px;padding:0 6px}
+body.drafting{grid-template-columns:minmax(0,1fr) minmax(460px,44vw)}body.drafting #start{padding:26px 28px 0}body.drafting #start>div{max-width:none;min-height:100%;display:flex;flex-direction:column}body.drafting #start h1{font-size:38px}#dhint{display:none;position:absolute;inset:0;place-content:center;text-align:center;padding:24px;color:var(--ink);font-size:18px;pointer-events:none}body.drafting.bare #dhint{display:grid}
+#start .back{align-self:flex-start}.dr{display:grid;grid-template-columns:118px 1fr 76px;gap:0 12px;align-items:center;border-top:1px solid var(--line);padding:7px 0}.dr>span{font-weight:600}.dr>span small{display:block;color:var(--dim);font-weight:400;font-size:13.5px}.dr .pick{min-height:58px}.dr .add{background:none;border-style:dashed;border-color:#6d646a;color:var(--pink);font-weight:600}.dr .add:disabled{color:var(--dim)}.dr>button:last-child:not(.pick){color:var(--pink);font-size:15px;padding:0 6px}
 #dmsg{display:grid;gap:6px;margin:12px 0}#dmsg p{margin:0;padding:10px 12px;border-radius:6px;font-size:15px;line-height:1.35;background:#4a3a1c;color:#ffe3b0}#dmsg .bad{background:#8f1d1a;color:#fff}
 #dend{position:sticky;bottom:0;margin-top:auto;background:var(--panel);border-top:1px solid var(--line);padding:14px 0 calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:16px}#dend b{display:block;font-size:28px;font-weight:750;line-height:1.15;font-variant-numeric:tabular-nums}#dend small{display:block;color:var(--dim);font-size:14.5px;line-height:1.35}#dgo{flex:none;background:var(--pink);color:#1d1015;font-weight:700;font-size:18px;min-height:54px;padding:0 24px}#dgo:hover:not(:disabled){background:#ffb9c6}#dgo:disabled{background:#3b353d;color:var(--dim);opacity:1}
-@media(max-width:620px){.dr{grid-template-columns:1fr auto;padding:8px 0 12px}.dr>.pick{grid-column:1/-1;grid-row:2}.dr>span{display:flex;align-items:center;gap:8px;min-height:36px}.dr>button:last-child:not(.pick){grid-row:1;grid-column:2;margin-right:-6px}#dgo{padding:0 16px;font-size:16px}#dend b{font-size:23px}}
+@media(max-width:1200px){.dr{grid-template-columns:1fr auto;padding:8px 0 12px}.dr>.pick{grid-column:1/-1;grid-row:2}.dr>span{display:flex;align-items:center;gap:8px;min-height:36px}.dr>button:last-child:not(.pick){grid-row:1;grid-column:2;margin-right:-6px}#dgo{padding:0 16px;font-size:16px}#dend b{font-size:23px}}
+@media(max-width:820px),(max-height:500px){body.drafting main{inset:0 52vw 0 0;width:48vw}body.drafting #start{inset:0 0 0 48vw;padding:14px 16px 0}body.drafting #start h1{font-size:28px;margin-bottom:8px}body.drafting #start .back{margin-bottom:2px}}
+@media(max-width:820px) and (orientation:portrait){body.drafting main{inset:0 0 auto 0;width:100%;height:40dvh}body.drafting #start{inset:40dvh 0 0 0;border-radius:14px 14px 0 0;padding:6px 18px 0}}
 @media(prefers-reduced-motion:reduce){#load{transition:none}}
 </style></head><body>
 <main>
 <canvas id="c" tabindex="0" aria-label="3D model of a gaming PC. Drag to turn it, scroll or pinch to zoom, press a part to open it. All parts are also listed in the panel."></canvas>
 <nav id="crumbs" aria-label="Where you are"></nav>
-<div id="labels"></div><div id="note" role="status"></div><div id="tip"></div>
+<div id="labels"></div><div id="note" role="status"></div><div id="tip"></div><p id="dhint">Each part shows up here as you pick it.</p>
 <div id="bar">
 <div id="apart"><button id="take">Take apart</button><input id="ex" type="range" min="0" max="100" value="0" aria-label="How far apart"></div>
 <div id="opts"><div id="sws" role="group" aria-label="Lighting colour"></div>
@@ -173,7 +175,7 @@ let all = [], C = null, issues = []; const box = new THREE.Box3(), tmp = new V3(
 let build = { ...PRESETS['High end'] }, saved = false;
 try { const s = JSON.parse(localStorage.getItem('pcbuild')); if (s) s.fans ??= 'stock'; if (s && SLOTS.every(([k, , c]) => CAT[c][s[k]])) { build = Object.fromEntries(SLOTS.map(([k]) => [k, s[k]])); build.fpos = ['all', 'rad', 'in', 'rear'].includes(s.fpos) ? s.fpos : 'all'; const ok = o => o && typeof o === 'object' && !Array.isArray(o); build.fx = ok(s.fx) && Object.values(s.fx).every(Array.isArray) ? s.fx : null; build.fd = ok(s.fd) ? s.fd : null; saved = true; } } catch { }
 settle(build);
-const b = k => build[k], size3 = () => [b('gpu'), b('design')].join(), STEPS = { // name: [what it depends on, how to build it]
+let draft = null; const cur = () => draft ? { ...FILL, ...draft } : build, b = k => cur()[k], size3 = () => [b('gpu'), b('design')].join(), STEPS = { // name: [what it depends on, how to build it]
   case: [() => [b('case'), CAT.mobo[b('mobo')].f, size3(), CAT.psu[b('psu')].f, CAT.psu[b('psu')].len], c => { themeCase(c.case); INFO.case[2] = [['Model', c.case.line], ['Colour', c.case.toneName || 'Black'], ['Depth × width × height', c.case.size], ['Card length', mm(c.case.len) + ' mm'], ['Cooler height', mm(c.case.cool) + ' mm'], ['Radiator', 'Up to ' + Math.max(...c.case.rads) + ' mm'], ['Boards', c.case.forms.map(f => f === 'mATX' ? 'Micro-ATX' : f === 'ITX' ? 'Mini-ITX' : f).join(', ')]]; INFO.case[0] = c.case.type === 'dual' ? 'A two-room case with glass on two sides.' : 'A single-chamber case with a glass side.'; INFO.case[1] = c.case.type === 'dual' ? 'The front room shows off the main parts. The power supply, drives and cables sit in a second room behind the motherboard.' : c.case.sh ? 'Air flows from the mesh front to the rear. The power supply sits under a cover at the bottom.' : 'Everything is packed tightly. The small power supply sits above the graphics card, at the front.'; buildCase(rootG, c); }],
   mobo: [() => [b('mobo')], c => { theme(c.mobo.white); if (c.mobo.tone === 's') TH.sink = cm('sinkS', 0xa3a8ae, .8, .4); const m = c.mobo; INFO.mobo = ['The board that joins everything.', 'It feeds power to each part and carries data between them. The socket decides which processors fit, and the slots decide the memory type.', [['Chipset', m.logo], ['Size', m.f === 'mATX' ? 'Micro-ATX' : m.f === 'ITX' ? 'Mini-ITX' : 'ATX'], ['Socket', sockName(m.sock)], ['Memory', m.dimm.length + ' × DDR' + m.ddr + ', up to ' + m.max + ' GB'], ['Wi-Fi', m.wifi ? 'Yes' : 'No'], ['SATA ports', m.sata], ['M.2 slots', m.m2min ? m.m2.length + ' or more' : m.m2.length], ['CPU overclocking', m.oc ? 'Yes' : 'No']]]; INFO['mobo-socket'] = isPGA(m.sock) ? ['Holds the processor’s pins.', 'The pins on the processor drop into these holes. The small lever then slides the top plate to grip them.', [['Contacts', PINS[m.sock]]]] : ['Holds the processor against spring pins.', 'Lowering the lever presses the chip down so that every pad meets its pin. The points around it hold the cooler.', [['Contacts', PINS[m.sock]]]]; INFO['mobo-chipset'] = ['The hub for slower devices.', 'It adds extra USB, SATA and PCIe lanes that the processor does not have room for.' + (m.logo === 'X870E' ? ' X870E uses two identical chips.' : ''), [['Chipset', m.logo]]]; INFO['mobo-dimm'][0] = m.dimm.length > 2 ? 'Four slots, two channels.' : 'Two slots, one per channel.'; INFO['mobo-dimm'][1] = m.dimm.length > 2 ? 'With two sticks, use the second and fourth slots from the processor. That gives the cleanest signal.' : 'Small boards have only two slots. This also makes high memory speeds easier to reach.'; buildBoard(rootG, c); }],
   cpu: [() => [b('cpu'), CAT.mobo[b('mobo')].cx, CAT.mobo[b('mobo')].ddr], c => buildCPU2(rootG, c)],
@@ -186,21 +188,25 @@ const b = k => build[k], size3 = () => [b('gpu'), b('design')].join(), STEPS = {
   cables: [() => [b('case'), CAT.psu[b('psu')].len, b('mobo'), size3(), b('psu'), b('d1'), b('d2')], c => buildCables2(rootG, c)]
 };
 [0, 1, 2].forEach(i => { const k = 'm2' + 'abc'[i]; STEPS['ssd' + i] = [() => [b(k), b('mobo')], c => { if (c.m2[i].tb && c.mobo.m2y[i] !== undefined) { INFO.ssd[2] = [['Model', c.m2[i].line], ['Capacity', c.m2[i].cap], ['Link', 'PCIe ' + c.m2[i].gen + '.0 x4'], ['Reads', `Link allows about ${c.m2[i].sp} GB/s`], ['Size', '22 × 80 mm']]; INFO['ssd-controller'][2] = []; INFO['ssd-nand'][2] = [['Type', '3D TLC NAND']]; INFO['ssd-dram'][2] = []; buildSSD(rootG, c, i); } }]; });
+/* while picking from an empty list, only chosen parts exist; one whose support is still missing waits beside its place */
+const SHOWN = { case: d => d.case, mobo: d => d.mobo, cpu: d => d.cpu, ram: d => d.ram, gpu: d => d.design, cooler: d => d.cooler, psu: d => d.psu, fans: d => d.case || d.fans || d.cooler, cables: d => d.psu && d.mobo && d.case && d.design };
+const waits = id => !!draft && (/^(cpu|cooler|aio|radiator|ram|gpu|ssd)/.test(id) || id === 'fans-top' && C.lay.top?.rad ? !draft.mobo : /^(fan|psu|drive)/.test(id) && !draft.case);
 const lib = () => new Set(Object.values(M));
 function drop(ns) {
   const keep = lib(); for (const n of ns) { const ids = new Set(); n.g.traverse(o => { if (o.userData.n) ids.add(o.userData.n.id); if (o.isMesh) { const m = o.userData.m0 || o.material; if (!keep.has(m)) { m.map?.dispose(); m.dispose(); } o.geometry.dispose(); } }); for (const id of ids) if (PC.nodes[id]) delete PC.nodes[id]; rootG.remove(n.g); root.kids = root.kids.filter(k => k !== n); PC.spin = PC.spin.filter(s => { let p = s.g; while (p.parent) p = p.parent; return p === scene || p === rootG; }); }
 }
 const order = ['gpu', 'cpu', 'cooler', 'aio', 'radiator', 'mobo', 'ram', 'ssd-1', 'ssd-2', 'ssd-3', 'drive-1', 'drive-2', 'fans-top', 'fans-front', 'fans-side', 'fans-bottom', 'fan-rear', 'psu', 'cables', 'case'], SLOTOF = { gpu: ['gpu', 'design'], cpu: ['cpu'], cooler: ['cooler'], aio: ['cooler'], radiator: ['cooler'], mobo: ['mobo'], ram: ['ram'], 'ssd-1': ['m2a'], 'ssd-2': ['m2b'], 'ssd-3': ['m2c'], 'drive-1': ['d1'], 'drive-2': ['d2'], psu: ['psu'], case: ['case'], 'fans-side': ['fans'], 'fans-bottom': ['fans'], 'fans-front': ['fans'], 'front-bracket': ['case'], 'fan-rear': ['fans'] };
 async function assemble(first) {
-  C = context(build); const old = all, keys = Object.keys(STEPS), last = built.gpuC; let i = 0;
+  C = context(cur()); floor.position.y = 0; const old = all, keys = Object.keys(STEPS), last = built.gpuC; let i = 0;
   if (last) C.pwr = last; clearRed();
   for (const s of keys) {
-    const [dep, make] = STEPS[s], k = dep().join('|'); i++; if (built[s]?.k === k) continue; if (first) { await new Promise(r => setTimeout(r)); $('pr').style.width = i / keys.length * 94 + '%'; }
-    if (built[s]) drop(built[s].n); const before = new Set(root.kids); make(C); if (s === 'gpu') built.gpuC = C.pwr; const n = root.kids.filter(q => !before.has(q)); built[s] = { k, n }; if (!first && s !== 'case' && s !== 'cables') for (const q of n) q.slide = 1;
+    const [dep, make] = STEPS[s], off = draft && SHOWN[s] && !SHOWN[s](draft), loose = draft && s === 'fans' && !draft.case, k = off ? 'off' : (loose ? 'loose' + !!draft.fans + !!draft.cooler : '') + dep().join('|'); i++; if (built[s]?.k === k) continue; if (first) { await new Promise(r => setTimeout(r)); $('pr').style.width = i / keys.length * 94 + '%'; }
+    if (built[s]) drop(built[s].n); if (off) { built[s] = { k, n: [] }; continue; } const before = new Set(root.kids); make(C); if (s === 'gpu') built.gpuC = C.pwr; let n = root.kids.filter(q => !before.has(q)); if (loose) { const no = n.filter(q => q.id === 'front-bracket' || !(q.id === 'fans-top' && C.lay.top?.rad ? draft.cooler : draft.fans)); drop(no); n = n.filter(q => !no.includes(q)); } built[s] = { k, n }; if (!first && s !== 'case' && s !== 'cables') for (const q of n) q.slide = 1; if (draft && s === 'case') for (const q of n) { q.e = 1; q.eT = 0; }
   }
+  for (const q of root.kids) { q.hold = waits(q.id) ? .5 : 0; q.rig = draft && PC.nodes.aio && (q.id === 'radiator' || q.id === 'fans-top' && C.lay.top?.rad) ? PC.nodes.aio.ex : null; } // a liquid cooler is one sealed unit, so it moves as one
   root.kids.sort((a, c) => order.indexOf(a.id) - order.indexOf(c.id)); root.base.y = -C.case.floor; all = Object.values(PC.nodes); const was = new Set(old); rootG.position.copy(root.base); rootG.updateMatrixWorld(true);
   for (const n of all) if (!was.has(n)) { const inv = n.g.matrixWorld.clone().invert(); boxOf(box, n.g); n.mid = onPart(n.g, box.getCenter(new V3())).applyMatrix4(inv); }
-  const K = C.case, lo = (K.sh || K.y0) + 3.5; [[K.F < 9 ? -6 : Math.min(4, K.F - 7), 36, 13], K.F < 9 ? [-12, 18, 15] : [Math.min(16, K.F - 5), 27, 14], [-4, Math.max(11, lo), 13], [-15, 36, 12]].forEach((p, i) => glows[i].l.position.set(p[0], p[1] - K.floor, p[2])); issues = checks(C); paintRed(); if (!first) try { localStorage.setItem('pcbuild', JSON.stringify(build)); } catch { }
+  const K = C.case, lo = (K.sh || K.y0) + 3.5; [[K.F < 9 ? -6 : Math.min(4, K.F - 7), 36, 13], K.F < 9 ? [-12, 18, 15] : [Math.min(16, K.F - 5), 27, 14], [-4, Math.max(11, lo), 13], [-15, 36, 12]].forEach((p, i) => glows[i].l.position.set(p[0], p[1] - K.floor, p[2])); issues = draft ? draftChecks(draft) : checks(C); paintRed(); if (!first && !draft) try { localStorage.setItem('pcbuild', JSON.stringify(build)); } catch { }
 }
 /* parts that do not fit are tinted red, and the space they are missing glows */
 const redMat = new THREE.MeshBasicMaterial({ color: 0xff2015, transparent: true, opacity: .38, depthWrite: false, depthTest: false, side: 2 }); redMat.userData.glass = true; const reds = new Map(), overG = new THREE.Group(); rootG.add(overG);
@@ -213,19 +219,19 @@ function paintRed() {
 }
 
 /* ---------- state ---------- */
-let draft = null, intro = false, sheet = 'half', noteT = 0, eLast = 0, fLast = null, focus = root, tween = null, labelsOn = true, hover = null, fit = null;
+let sheet = 'half', noteT = 0, eLast = 0, fLast = null, focus = root, tween = null, labelsOn = true, hover = null, fit = null;
 const eff = n => n.id === 'case' ? Math.max(n.e, root.e) : n.e, effT = n => n.id === 'case' ? Math.max(n.eT, root.eT) : n.eT;
 const pathOf = n => { const p = []; for (let q = n; q; q = q.parent) p.unshift(q); return p; };
-function pose(n, e, p) { n.g.position.copy(n.base); if (n.parent) n.g.position.addScaledVector(n.ex, n.slide ? Math.max(e, n.slide * .8) : e); if (n.pose) n.g.quaternion.copy(n.rot).slerp(n.pose, p); }
+function pose(n, e, p) { n.g.position.copy(n.base); if (n.parent) n.g.position.addScaledVector(n.slide && n.rig || n.ex, n.slide ? Math.max(e, n.slide * .8) : e); if (n.pose) n.g.quaternion.copy(n.rot).slerp(n.pose, p); }
 function applyAll() { for (const n of all) pose(n, n.parent ? eff(n.parent) : 0, n.p); }
 function sphereAt(n, e) { // bounds of the focused part, opened by e, once every animation has settled
   for (const q of all) pose(q, q.parent ? (q.parent === n || q.parent.id === 'case' && n === root ? e : effT(q.parent)) : 0, q.pT || 0);
   rootG.updateMatrixWorld(true); box.makeEmpty(); const t = new THREE.Box3();
   if (!n.kids.length) boxOf(box, n.g); else for (const k of n.kids) if (!k.only || e > .02) box.union(boxOf(t, k.g));
-  const s = box.getBoundingSphere(new THREE.Sphere()); const pts = []; for (const k of n.kids.length ? n.kids.flatMap(k => k.id === 'case' ? k.kids : k) : [n]) if (!k.only || e > .02) { boxOf(t, k.g); for (let i = 0; i < 8; i++) pts.push(new V3(i & 1 ? t.max.x : t.min.x, i & 2 ? t.max.y : t.min.y, i & 4 ? t.max.z : t.min.z)); }
+  if (box.isEmpty()) box.set(new V3(-20, 0, 0), new V3(20, 40, 15)); const s = box.getBoundingSphere(new THREE.Sphere()); const pts = n.kids.length || n !== root ? [] : [box.min.clone(), box.max.clone()]; for (const k of n.kids.length ? n.kids.flatMap(k => k.id === 'case' ? k.kids : k) : [n]) if ((k !== root) && (!k.only || e > .02)) { boxOf(t, k.g); for (let i = 0; i < 8; i++) pts.push(new V3(i & 1 ? t.max.x : t.min.x, i & 2 ? t.max.y : t.min.y, i & 4 ? t.max.z : t.min.z)); }
   return { c: s.center.clone(), r: s.radius, pts };
 }
-function measure(v) { const sl = all.filter(n => n.slide).map(n => [n, n.slide]); for (const [n] of sl) n.slide = 0; fit = { a: sphereAt(focus, 0), b: focus.kids.length ? sphereAt(focus, 1) : null }; fit.b ||= fit.a; frameFor(fit.a, v, 0); frameFor(fit.b, v, 1); for (const [n, s] of sl) n.slide = s; applyAll(); rootG.updateMatrixWorld(true); }
+function measure(v) { const sl = all.filter(n => n.slide).map(n => [n, n.slide]); for (const n of all) n.slide = n.hold || 0; fit = { a: sphereAt(focus, 0), b: focus.kids.length ? sphereAt(focus, 1) : null }; fit.b ||= fit.a; frameFor(fit.a, v, 0); frameFor(fit.b, v, 1); for (const n of all) n.slide = 0; for (const [n, s] of sl) n.slide = s; applyAll(); rootG.updateMatrixWorld(true); }
 const at = e => ({ c: fit.a.c.clone().lerp(fit.b.c, e), r: fit.a.r + (fit.b.r - fit.a.r) * e, d: fit.a.d + (fit.b.d - fit.a.d) * e });
 function frameFor(f, v, open) { // smallest distance at which every corner is inside the clear part of the stage; also centres it
   const z = v, x = new V3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), tv = Math.tan(cam.fov * Math.PI / 360), W = main.clientWidth, Hh = main.clientHeight;
@@ -243,10 +249,10 @@ function lights(c, r) {
   const s = key.shadow, k = s.camera; k.left = k.bottom = -r * 1.25; k.right = k.top = r * 1.25; k.near = r * .3; k.far = r * 7; k.updateProjectionMatrix(); s.bias = -.0004; s.normalBias = r * .0012;
 }
 function flyTo(instant, dir) {
-  const v = dir || new V3(...(focus.eT > .5 && focus.xview || focus.view || [.5, .35, 1])).normalize(); measure(v); const { c, d } = at(intro ? 1 : focus.eT);
+  const v = dir || new V3(...(focus.eT > .5 && focus.xview || focus.view || [.5, .35, 1])).normalize(); measure(v); const { c, d } = at(focus.eT);
   const to = c.clone().addScaledVector(v, d); lights(at(1).c.lerp(c, .5), Math.max(fit.a.r, fit.b.r)); gtao.updateGtaoMaterial({ radius: fit.a.r * .06, distanceExponent: 1.4, thickness: fit.a.r * .06, scale: 1.25, samples: touch ? 8 : 16 });
   ctl.minDistance = fit.a.r * .4; ctl.maxDistance = Math.max(fit.a.d, fit.b.d) * 2;
-  if (instant || still) { for (const n of all) { n.e = n.eT; n.p = n.pT || 0; } if (intro) root.e = 1; eLast = focus.e; cam.position.copy(to); ctl.target.copy(c); tween = null; clip(); show(); }
+  if (instant || still) { for (const n of all) { n.e = n.eT; n.p = n.pT || 0; } eLast = focus.e; cam.position.copy(to); ctl.target.copy(c); tween = null; clip(); show(); }
   else { ctl.minDistance = 0; tween = { t: 0, p0: cam.position.clone(), q0: ctl.target.clone(), p1: to, q1: c, e: focus.eT }; }
 }
 function clip() { const d = cam.position.distanceTo(ctl.target); cam.near = d * .02; cam.far = d * 4 + 400; cam.updateProjectionMatrix(); }
@@ -394,9 +400,9 @@ $('sws').innerHTML = SW.map((s, i) => `<button class="sw" title="${s[0]}" aria-l
 let answers = {}, trailQ = []; const TIERS = [['low', 'Low', 'Plays games at 1080p'], ['med', 'Medium', 'Plays games well at 1440p'], ['high', 'High', 'Plays games well at 4K']], us = v => money(v, 'US'), totalOf = b => { const c = context(b); return SLOTS.reduce((t, [k, , cat]) => k === 'gpu' || k === 'fans' ? t : t + (usOf(cat, CAT[cat][b[k]])?.p || 0), fanBill(c).reduce((t, x) => t + x.o.price * x.q, 0)); }, fromP = {};
 const optList = (l, cls = '') => `<ul class="${cls}">${l.map(([d, t, s, p]) => `<li><button data-go="${esc(d)}"><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span>${p !== undefined ? `<em${d[0] === 't' ? ` id="fp-${d.slice(2)}"` : ''}>${p}</em>` : ''}</button></li>`).join('')}</ul>`, price = p => p ? '<i>from</i>' + us(p) : '';
 const PREDESC = { 'High end': 'RTX 5090 and Ryzen 7 9800X3D', 'All white': 'RX 9070 XT and Core Ultra 9 285K', 'Wood and quiet': 'RX 9070 in a wood-front case', Small: 'RTX 5070 in a compact case', 'Popular used build': 'RTX 3060 and Ryzen 5 5600' };
-function startUp() { draft = null; document.body.classList.remove('drafting'); answers = {}; trailQ = []; viewMenu(false); if (focus !== root) go(root, { instant: true }); document.body.classList.add('starting'); home(); }
+function startUp() { if (draft) { draft = null; change({}); } document.body.classList.remove('drafting', 'bare'); answers = {}; trailQ = []; viewMenu(false); if (focus !== root) go(root, { instant: true }); document.body.classList.add('starting'); home(); }
 function home() {
-  $('sb').innerHTML = `<h1 id="sq" tabindex="-1">Pick your budget</h1>${optList(TIERS.map(([k, t, s]) => ['t:' + k, t, s, price(fromP[k])]), 'big')}<h2>Or start from a ready-made build</h2>${optList(Object.keys(PREDESC).map(p => ['p:' + p, p, PREDESC[p], us(totalOf(PRESETS[p]))]))}<h2>Or choose everything yourself</h2>${optList([...(saved ? [['k:', 'Carry on with my last build', '', us(totalOf(build))]] : []), ...(Object.keys(kept()).length ? [['d:', 'Carry on picking parts', `${Object.keys(kept()).length} picked so far`]] : []), ['c:', 'Custom', 'Pick every part, then see it built']])}`; $('start').scrollTop = 0;
+  $('sb').innerHTML = `<h1 id="sq" tabindex="-1">Pick your budget</h1>${optList(TIERS.map(([k, t, s]) => ['t:' + k, t, s, price(fromP[k])]), 'big')}<h2>Or start from a ready-made build</h2>${optList(Object.keys(PREDESC).map(p => ['p:' + p, p, PREDESC[p], us(totalOf(PRESETS[p]))]))}<h2>Or choose everything yourself</h2>${optList([...(saved ? [['k:', 'Carry on with my last build', '', us(totalOf(build))]] : []), ...(Object.keys(kept()).length ? [['d:', 'Carry on picking parts', `${Object.keys(kept()).length} picked so far`]] : []), ['c:', 'Custom', 'Pick each part and watch it click into place']])}`; $('start').scrollTop = 0;
   if (!fromP.low) { const l = [['low', '1080'], ['med', '1440'], ['high', '4k']]; const next = () => { const x = l.shift(); if (!x || !document.body.classList.contains('starting')) return; const r = solve({ tier: x[0], use: 'game', res: x[1], used: 'yes', look: 'any' }); fromP[x[0]] = r?.p; const e = $('fp-' + x[0]); if (e) e.innerHTML = price(r?.p); setTimeout(next, 30); }; setTimeout(next, 500); }
 }
 const nextQ = () => ASK.find(q => !(q.k in answers) && (!q.when || q.when(answers)));
@@ -407,7 +413,7 @@ function finish() {
   const c = context(r.b), n = SLOTS.filter(([k, , cat]) => k !== 'gpu' && usOf(cat, CAT[cat][r.b[k]])?.used).length, what = answers.use === 'game' ? { 1080: '1080p', 1440: '1440p', '4k': '4K' }[answers.res] + ' gaming' : answers.use === 'work' ? labelOf('job').toLowerCase().replace('3d or ai', '3D or AI') : 'everyday use';
   begin(r.b, `Cheapest ${{ low: 'low', med: 'medium', high: 'high' }[answers.tier]}-budget build for ${what}: ${us(r.p)}. ${n ? `${n} of its parts ${n > 1 ? 'are' : 'is'} priced second-hand.` : 'Every part is priced new.'} Swap anything below.`);
 }
-function begin(b, why = '') { draft = null; if (b) trayX.clear(); document.body.classList.remove('starting', 'drafting'); $('why').textContent = why; saved = true; setSheet('half'); const p = b ? change({ ...b }) : null; if (!b) { rows(); } if (PRICE.ready) refresh(); return p; }
+function begin(b, why = '') { draft = null; if (b) trayX.clear(); document.body.classList.remove('starting', 'drafting', 'bare'); $('why').textContent = why; saved = true; setSheet('half'); const p = b ? change({ ...b }) : null; if (!b) { rows(); } if (PRICE.ready) refresh(); return p; }
 $('start').addEventListener('click', e => { const d = e.target.closest('[data-go]')?.dataset.go; if (!d) return; const [t, x, v] = d.split(':');
   if (t === 't') { answers = { tier: x }; trailQ = []; ask(); } if (t === 'a') { answers[x] = v; ask(); } if (t === 'b') { const k = trailQ.pop(); if (k) delete answers[k]; const q = trailQ.pop(); if (!q) { answers = {}; home(); $('sq').focus({ preventScroll: true }); } else { delete answers[q]; ask(); } }
   if (t === 'p') begin(PRESETS[x]); if (t === 'k') begin(null); if (t === 'c') openDraft({}); if (t === 'd') openDraft(kept()); if (t === 'h') { startUp(); $('sq').focus({ preventScroll: true }); } });
@@ -416,10 +422,15 @@ $('start').addEventListener('click', e => { const d = e.target.closest('[data-go
 const DROWS = ['cpu', 'cooler', 'mobo', 'ram', 'gpu', 'design', 'm2a', 'm2b', 'm2c', 'd1', 'd2', 'case', 'psu', 'fans'], DNAME = { m2a: 'M.2 SSD', m2b: 'Second M.2 SSD', m2c: 'Third M.2 SSD', d1: 'SATA drive', d2: 'Second SATA drive' }, DADD = { cpu: 'a processor', cooler: 'a cooler', mobo: 'a motherboard', ram: 'memory', gpu: 'a graphics chip', design: 'a graphics card', case: 'a case', psu: 'a power supply', fans: 'fans', m2a: 'an M.2 SSD', m2b: 'another M.2 SSD', m2c: 'another M.2 SSD', d1: 'a hard disk or SATA SSD', d2: 'another drive' };
 const slotOf = k => SLOTS.find(s => s[0] === k), dname = k => DNAME[k] || slotOf(k)[1];
 function kept() { try { const s = JSON.parse(localStorage.getItem('pcdraft')) || {}, o = {}; for (const k of DROWS) if (typeof s[k] === 'string' && !/^(none|stock)$/.test(s[k]) && Object.hasOwn(CAT[slotOf(k)[2]], s[k])) o[k] = s[k]; for (const k of Object.keys(o)) if (draftLock(k, o[k], o)) delete o[k]; return o; } catch { return {}; } }
-function openDraft(d) { draft = d; document.body.classList.add('drafting'); drawDraft(); $('start').scrollTop = 0; $('sq').focus({ preventScroll: true }); }
+function openDraft(d) { draft = d; root.e = root.eT = 0; document.body.classList.add('drafting'); draftModel(true); drawDraft(); $('start').scrollTop = 0; $('sq').focus({ preventScroll: true }); }
+function draftModel(fresh) {
+  const had = !fresh && root.kids.length, dir = cam.position.clone().sub(ctl.target).normalize(), old = new Map(root.kids.map(n => [n, n.hold])); assemble(); setHover(null); let i = 0;
+  for (const n of root.kids) { n.sv = 0; n.wait = !n.hold && n.slide && (!old.has(n) || old.get(n)) ? n.rig ? -1 : .12 + .16 * i++ : 0; } for (const n of root.kids) if (n.wait < 0) n.wait = PC.nodes.aio.wait;
+  document.body.classList.toggle('bare', !root.kids.length); show(); flyTo(!had, had ? dir : null); if (!draft.case && root.kids.length) floor.position.y = Math.min(...fit.a.pts.map(p => p.y));
+}
 function draftSet(k, id) {
   if (id) draft[k] = id; else delete draft[k]; if (draft.design && CAT.design[draft.design].gpu !== draft.gpu) delete draft.design;
-  try { localStorage.setItem('pcdraft', JSON.stringify(draft)); } catch { } drawDraft(); document.querySelector(`[data-dp="${k}"]`)?.focus({ preventScroll: true });
+  try { localStorage.setItem('pcdraft', JSON.stringify(draft)); } catch { } draftModel(); drawDraft(); document.querySelector(`[data-dp="${k}"]`)?.focus({ preventScroll: true });
 }
 function drawDraft() {
   const left = draftLeft(draft), n = MUST.length + 1, full = context(draftBuild({ ...FILL, ...draft })), slots = draft.mobo ? Math.min(full.mobo.m2.length, full.mobo.m2y.length) : 3, msgs = draftChecks(draft), bill = DROWS.filter(k => draft[k] && k !== 'gpu').map(k => { const cat = slotOf(k)[2], o = CAT[cat][draft[k]], q = k !== 'fans' ? 1 : draft.case && draft.cooler ? fanBill(full)[0]?.q || 1 : 1; return { l: priceOf(cat, o), u: usOf(cat, o), q }; }), local = bill.every(x => x.l && x.l.cur === (bill[0].l.cur)), sum = bill.reduce((t, x) => t + ((local ? x.l : x.u)?.p || 0) * x.q, 0);
@@ -427,11 +438,11 @@ function drawDraft() {
     if (k === 'm2a' && slots < 1 && !draft.m2a || k === 'm2b' && !draft.m2b && (!draft.m2a || slots < 2) || k === 'm2c' && !draft.m2c && (!draft.m2b || slots < 3) || k === 'd2' && !draft.d2 && !draft.d1) return '';
     const cat = slotOf(k)[2], o = CAT[cat][draft[k]], opt = k === 'fans' || /^m2[bc]|^d2/.test(k) ? 'Optional' : /^(m2a|d1)$/.test(k) ? 'At least one drive' : '', off = k === 'design' && !draft.gpu;
     return `<div class="dr"><span>${dname(k)}${opt && !o ? `<small>${opt}</small>` : ''}</span>${o ? `<button class="pick" data-dp="${k}" aria-haspopup="dialog" aria-label="Change ${dname(k)}: ${esc(o.name)}"><span><b>${esc(o.name)}</b><small>${esc(specOf(cat, o))}</small></span>${tag(cat, o)}</button><button data-rm="${k}" aria-label="Remove ${dname(k)}">Remove</button>` : `<button class="pick add" data-dp="${k}" aria-haspopup="dialog"${off ? ' disabled' : ''}>${off ? 'Pick the graphics chip first' : 'Choose ' + DADD[k]}</button>`}</div>`;
-  }).join('')}</div><div id="dmsg" role="status">${msgs.sort((a, c) => (a.lvl === 'warn') - (c.lvl === 'warn')).map(x => `<p class="${x.lvl}">${x.text}</p>`).join('')}</div><div id="dend"><div><b>${money(sum, local && bill.length ? bill[0].l.cur : 'US')}</b><small>${left.length === n ? 'Nothing picked yet' : left.length ? 'Still to pick: ' + left.map(k => k === 'storage' ? 'a drive' : dname(k).replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())).join(', ') : 'All parts picked'}${draft.cpu && draft.gpu ? `. Draws about ${full.load} W` : ''}</small></div><button id="dgo"${left.length ? ' disabled' : ''}>Build my PC</button></div>`;
+  }).join('')}</div><div id="dmsg" role="status">${msgs.sort((a, c) => (a.lvl === 'warn') - (c.lvl === 'warn')).map(x => `<p class="${x.lvl}">${x.text}</p>`).join('')}</div><div id="dend"><div><b>${money(sum, local && bill.length ? bill[0].l.cur : 'US')}</b><small>${left.length === n ? 'Nothing picked yet' : left.length > 3 ? `${left.length} parts left to pick` : left.length ? 'Still to pick: ' + left.map(k => k === 'storage' ? 'a drive' : dname(k).replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())).join(', ') : 'All parts picked'}${draft.cpu && draft.gpu ? `. Draws about ${full.load} W` : ''}</small></div><button id="dgo"${left.length ? ' disabled' : ''}>Finish build</button></div>`;
 }
 $('start').addEventListener('click', async e => {
   const p = e.target.closest('[data-dp]')?.dataset.dp, r = e.target.closest('[data-rm]')?.dataset.rm; if (p) openPick(p); if (r) draftSet(r, ''); if (e.target.id !== 'dgo') return;
-  const b = draftBuild(draft); intro = !still; await begin(b); flyTo(true); setTimeout(() => intro = false, 200); try { localStorage.removeItem('pcdraft'); } catch { }
+  const b = draftBuild(draft); await begin(b); flyTo(true); try { localStorage.removeItem('pcdraft'); } catch { }
 });
 
 /* ---------- phone sheet: drag the handle, tap it, or use the arrow keys ---------- */
@@ -478,7 +489,7 @@ function pick(e) {
 function setHover(n) { if (n === hover) return; hover = n; outline.selectedObjects = n ? [n.g] : []; cv.style.cursor = n ? 'pointer' : 'grab'; for (const b of $('kids').querySelectorAll('button')) b.classList.toggle('on', !!n && b.dataset.id === n.id); if (!n) $('tip').style.visibility = 'hidden'; }
 cv.addEventListener('pointermove', e => { if (!e.buttons && e.pointerType !== 'touch') moved = e; }); cv.addEventListener('pointerleave', () => { moved = null; setHover(null); });
 cv.addEventListener('pointerdown', e => { down = down && e.isPrimary === false ? null : [e.clientX, e.clientY]; tween = null; ctl.minDistance = fit.a.r * .4; $('tip').style.visibility = 'hidden'; });
-cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < (e.pointerType === 'touch' ? 12 : 6) && e.button === 0) { const n = pick(e); if (n) go(n); } down = null; });
+cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < (e.pointerType === 'touch' ? 12 : 6) && e.button === 0) { const n = pick(e); if (n && draft) { const k = SLOTOF[n.id]?.at(-1); if (k && (draft[k] || k === 'fans')) openPick(k); } else if (n) go(n); } down = null; });
 cv.addEventListener('pointercancel', () => { down = null; });
 cv.addEventListener('wheel', () => { tween = null; }, { passive: true });
 addEventListener('keydown', e => { if (e.key === 'Escape' && focus.parent) go(focus.parent); });
@@ -499,10 +510,17 @@ new ResizeObserver(() => { size(); if (fit && !down) flyTo(true, (tween ? tween.
 
 /* ---------- loop ---------- */
 let last = performance.now(), slow = 0, seen = 0, skip = 0, level = 0; const col = new THREE.Color();
+/* a part drifts to its waiting place, or speeds up and clicks home */
+let clickT = 0;
+function snap(n, dt) {
+  const to = n.hold || 0, d = to - (n.slide || 0); if (!d) { n.sv = 0; return; } if (still) { n.slide = to; return; } if (n.wait > 0) { n.wait -= dt; return; }
+  if (to) { n.slide = Math.abs(d) < .004 ? to : n.slide + d * (1 - Math.exp(-dt * 6)); return; }
+  n.sv = (n.sv || .3) + dt * 5; n.slide -= n.sv * dt; if (n.slide <= 0) { n.slide = n.sv = 0; if (draft) { outline.selectedObjects = [n.g]; clearTimeout(clickT); clickT = setTimeout(() => { outline.selectedObjects = hover ? [hover.g] : []; }, 190); } }
+}
 function frame(now) {
   const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; const k = still ? 1 : 1 - Math.exp(-dt * 6);
   let opening = false;
-  for (const n of all) { if (n.slide) { n.slide = still || n.slide < .004 ? 0 : n.slide * (1 - k * .8); } const a = Math.abs(n.eT - n.e); if (a > .0005) { n.e += (n.eT - n.e) * k; opening = true; } else n.e = n.eT; const t = n.pT || 0; n.p += (t - n.p) * k; if (Math.abs(t - n.p) < .0005) n.p = t; }
+  for (const n of all) { if (draft || n.sv) snap(n, dt); else if (n.slide) { n.slide = still || n.slide < .004 ? 0 : n.slide * (1 - k * .8); } const a = Math.abs(n.eT - n.e); if (a > .0005) { n.e += (n.eT - n.e) * k; opening = true; } else n.e = n.eT; const t = n.pT || 0; n.p += (t - n.p) * k; if (Math.abs(t - n.p) < .0005) n.p = t; }
   applyAll(); if (opening || focus !== fLast) show();
   if (!still) PC.rgb.uT.value += dt;
   for (const s of PC.spin) { let e = 0; for (let q = s.n; q; q = q.parent) e = Math.max(e, q.e); if (!still) s.g.rotation[s.ax || 'z'] += dt * s.v * Math.max(0, 1 - e * 1.6); }
@@ -517,7 +535,7 @@ function frame(now) {
   eLast = focus.e; fLast = focus; ctl.update(); clip(); rootG.updateMatrixWorld(); redMat.opacity = still ? .4 : .32 + .16 * Math.sin(now / 260);
   if (moved && !down) { const n = pick(moved); setHover(n); if (n) { const r = main.getBoundingClientRect(), t = $('tip'); t.textContent = n.name; t.style.visibility = 'visible'; t.style.transform = `translate(${Math.min(moved.clientX - r.left + 16, r.width - t.offsetWidth - 8)}px,${moved.clientY - r.top + 18}px)`; } moved = null; }
   outline.enabled = outline.selectedObjects.length > 0;
-  drawLabels(); const hid = small.matches && ($('pick').open || document.body.classList.contains('starting')) || draft || upright.matches && sheet === 'full'; if (!hid || !(++skip % 8)) comp.render(dt); // save battery while the model is covered
+  drawLabels(); const hid = small.matches && ($('pick').open || document.body.classList.contains('starting') && !draft) || upright.matches && sheet === 'full'; if (!hid || !(++skip % 8)) comp.render(dt); // save battery while the model is covered
   if (!hid && raw < .5 && document.visibilityState === 'visible') { slow += raw; if (++seen === 50) { if (slow / seen > .03 && level < 3 && !PC.lock) { level++; if (touch) { if (level === 1) gtao.enabled = false; if (level === 2) pr = 1.35; if (level === 3) { bloom.enabled = false; pr = 1; } } else { if (level === 1) pr = 1; if (level === 2) gtao.enabled = false; if (level === 3) { bloom.enabled = false; pr = .8; } } size(); } slow = seen = 0; } }
   requestAnimationFrame(frame);
 }

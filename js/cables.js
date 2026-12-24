@@ -40,7 +40,7 @@ function drawRun(b, F, cols, rows, pt, own, x, hid) { PC.grp = (PC.grp || 0) + 1
   for (let l = 1.1; l < E2 - .3; l += 6) frameAt(b, M.plastic, F, l, gw + .3, T + .62, .5, .08, up * .16);
 }
 function buildCables2(root, C) {
-  const k = C.case, dual = k.type === 'dual', small = !k.sh && !dual, P = psuPlace(C), [sx, sy] = P.scale, at = P.at, f = small ? at[1] - 8 * P.scale[2] : psuFace(C), white = C.psu.tone === 'w';
+  const k = C.case, dual = k.type === 'dual', hang = !!k.hang, small = !k.sh && !dual && !hang, P = psuPlace(C), [sx, sy] = P.scale, at = P.at, f = small ? at[1] - 8 * P.scale[2] : psuFace(C), white = C.psu.tone === 'w';
   const kit = C.w24, card = C.wg, own = { k: C.psu.mod ? 'flat' : 'bundle', c: white ? 'w' : 'k' }, eitherX = kit.k || card.k;
   const S = (lx, ly) => dual ? [f, at[1] - lx * sx, at[2] - ly * sy] : small ? [at[0] - ly * sy, f, at[2] + lx * sx] : [f, at[1] - ly * sy, at[2] + lx * sx], sSide = dual ? [0, 1, 0] : [0, 0, 1], G = [[-1, 0, 0], [0, 1, 0]][+small];
   const g = node(root, 'cables', kit.k === 'sleeve' ? 'Sleeved power cables' : 'Power cables', { ex: dual ? [0, 0, -16] : [4, 0, 10], view: [.7, .3, 1] });
@@ -52,6 +52,7 @@ function buildCables2(root, C) {
     b.box(M.plastic, 1.05, 5.3, 1.3, x24, Y, 2.4, .06); const s = S(-4.6, -1.2), e = into(s), a = [[x24, Y, 3], [x24, Y, 3.9, .55]];
     if (small) a.push([hx + .6, Y, 3.9, 2], [hx + 3.4, Y, .75, 2], [at[0] + 1.6, Y, .75, 3], [at[0] + 1.6, f - 4.4, .75, .7], [at[0] + 1.6, f - 4.4, s[2], .7], [s[0], f - 2.6, s[2], .7]);
     else if (dual) { const c = Math.min(hx - 4.1, Math.max(f + 4.4, -1)); a.push([hx, Y, 3.9, .8], [hx, Y, -1.9, .9], [c, Y, -1.9, 3.1], [c, s[1], s[2], 3]); }
+    else if (hang) a.push([hx, Y, 3.9, .8], [hx, Y, Q.z, .8], [f + 5.4, Y, Q.z, 3], [f + 5.4, s[1], Q.z, .75], [f + 5.4, s[1], s[2], 2.6]);
     else { const y = Math.min(s[1], C.mobo.h > 25 ? 38.5 - C.mobo.h - .8 : 99); a.push([hx, Y, 3.9, .8], [hx, Y, Q.z, .8], [Q.main, Y, Q.z, 3], [Q.main, y, Q.z, .75], [Q.main, y, s[2], 2.6]); }
     a.push(e); drawRun(b, route(a, [0, 1, 0], sSide, small && [-6.5, -1.2]), 12, 2, .42, own, kit.k ? kit : null, p => p.z < 1.3); plugIn(b, s, 4.6);
   });
@@ -59,27 +60,30 @@ function buildCables2(root, C) {
     [-17.9, -15.6].slice(0, C.mobo.eps).forEach((x, i) => { b.box(M.plastic, 1.85, 1.05, 1.2, x, 37.6, 2.4, .06); const s = S(i * 2.6, 1.9), z = dual ? -1.6 : small ? Math.max(-1, k.zb + .6) : Q.ze, a = [[x, 37.6, 2.85], [x, 37.6, 3.42, .4], [x, 39.05, 3.42, .5], [x, 39.05, z, .5]];
       if (small) { const o = C.mobo.eps - 1 - i, y = Math.max(15.2, k.y0 + 1) + 1 - o * 1.8, c = 2 - o * 1.85; a.push([x, 35.2 - o * .8, z, 2], [c, 28.4 - o * .8, z, 2], [c, y, z, 1.2], [hx, y, z, .6], [hx, y, .75, .6], [s[0], y, .75, .6], [s[0], y, s[2], .6]); }
       else if (dual) { const c = f + 2.7 + i * 1.8, q = i || C.mobo.eps < 2 ? 0 : .85; a.push([x, 36 - q, z, 2], [c, 24.5 - q, s[2], 2.5], [c, s[1], s[2], 1.3]); }
+      else if (hang) { const y = s[1] + (C.mobo.eps < 2 ? 0 : i ? -1 : 1); a.push([x, y, z, .8], [f + 1.85, y, z, .8], [f + 1.85, y, s[2], .5]); }
       else a.push([x, 36 - (i ? 0 : .85), z, 2], [Q.eps[i], 24 - (i ? 0 : .85), z, 3], [Q.eps[i], s[1], z, .7], [Q.eps[i], s[1], s[2], 1.05]);
       a.push(into(s)); drawRun(b, route(a, [1, 0, 0], sSide, small && [-6, -1.2]), 4, 2, .42, own, kit.k === 'sleeve' ? { ...kit, len: 45 } : null); plugIn(b, s, 1.9); });
   });
   const w = C.pwr || [0, 6.9, -.8], gp = [C.gx0 + C.L / 2 + w[0], C.gy - w[2], C.gz + w[1]], twelve = C.plug === '12v', sets = plugs(C.plug), top = C.gz + C.H / 2, cut = cabCut(C);
   if (sets) say('cable-gpu', 'Power for the graphics card.', twelve ? 'One cable carries everything. Push it in until it clicks, and avoid a sharp bend right at the plug.' : `This card uses ${plugText(C.plug)}.`, [['Type', plugText(C.plug)], ['Card draws', 'About ' + C.gpu.tdp + ' W']]);
   if (sets) run('cable-gpu', twelve ? '12V-2x6 graphics cable' : 'Graphics card power cable', [6, -5, 14], 'cable-gpu', b => {
-    const zo = small ? Math.min(k.Z - .95, top + .55) : dual ? Math.min(k.Z - .95, top + .55) : cut.z, tx = small ? null : dual ? dualCols(C) : gpuCols(C);
+    const zo = small || hang ? Math.min(k.Z - .95, top + .55) : dual ? Math.min(k.Z - .95, top + .55) : cut.z, tx = small ? null : dual ? dualCols(C) : gpuCols(C);
     for (let i = 0; i < sets; i++) {
-      const x = gp[0] + i * 2.1, y = gp[1], z = gp[2], c = twelve ? 6 : i >= C.plug % 10 ? 3 : 4, pt = twelve ? .31 : .42;
+      const x = gp[0] + (hang ? sets - 1 - i : i) * 2.1, y = gp[1], z = gp[2], c = twelve ? 6 : i >= C.plug % 10 ? 3 : 4, pt = twelve ? .31 : .42;
       const s = small ? S(...[[1.2, -1.2], [4.4, -1.2], [-1.4, 1.9]][sets > 1 ? (sets - i) % sets : 0]) : dual ? S(...(sets > 1 ? [[4.4, -1.2], [1.2, -1.2], [5.4, 1.9]][i] : [1.2, -1.2])) : S(...(sets > 1 ? [[4.4, -1.2], [1.2, -1.2], [5.4, 1.9]][i] : [1.2, -1.2]));
       b.box(M.plastic, twelve ? 2 : 1.85, twelve ? .85 : 1.05, 1.1, x, y, z + .35, .06); const a = [[x, y, z + .85], [x, y, zo, .55]];
       if (small) { const u = Math.min(y - 2.1, f - 2.4 - (sets - 1) * 1.8) - (sets - 1 - i) * 1.8; a.push([x, u, zo, .95], [s[0], u, zo, .95], [s[0], u, s[2], .9]); }
+      else if (hang) { const c = f + 8.85 + (sets > 1 && i !== 1 ? 1.75 : 0), zr = sets > 2 && i < 2 ? -3.15 : -2.05, bot = 22.7 - C.T, yl = Math.min(13.8, bot - 1.3) - i * 1.75; a.push([x, yl + Math.max(1.6, Math.abs(hx - x) * .35), zo, 1.2], [hx, yl, zo, 1], [hx, yl, zr, .9], [c, yl, zr, .9], [c, s[1], zr, .75], [c, s[1], s[2], .9]); }
       else { const u = tx[i], low = dual ? k.floor + 6.75 : k.sh + 1, o = (tx[0] < gp[0] ? i : sets - 1 - i) * 1.15, ya = y - 1.3 - o, yb = Math.max(low + .9 + (sets - 1) * 1.15 - o, ya - Math.max(1.5, Math.abs(tx[0] - gp[0]) * .8)); a.push([x, ya, zo, 1.2], [u, yb, zo, 1.2]);
         if (dual) { const l = k.floor + 4.25; a.push([u, low, zo, .9], [u, low, 2.05, .85], [u, l, 2.05, .85], [u, l, s[2], .95], [u, s[1], s[2], 1]); } else a.push([u, s[1], zo, .7], [u, s[1], s[2], 1]); }
-      a.push(into(s)); const kg = kit.k === 'sleeve' && (kit.g === '12v') === twelve && (twelve || i < kit.g) ? { ...kit, len: 45 } : null; drawRun(b, route(a, [1, 0, 0], sSide), c, 2, pt, own, card.k ? { ...card, n: twelve ? card.n : card.n / sets } : kg, p => small ? p.z < zo - 1 : dual ? p.z < 2.6 : p.y < k.sh + .5); plugIn(b, s, c * pt + .3);
+      a.push(into(s)); const kg = kit.k === 'sleeve' && (kit.g === '12v') === twelve && (twelve || i < kit.g) ? { ...kit, len: 45 } : null; drawRun(b, route(a, [1, 0, 0], sSide), c, 2, pt, own, card.k ? { ...card, n: twelve ? card.n : card.n / sets } : kg, p => small ? p.z < zo - 1 : dual || hang ? p.z < 2.6 : p.y < k.sh + .5); plugIn(b, s, c * pt + .3);
     }
   });
   if (C.dr.length) run('cable-sata', 'SATA data cables', [8, 0, 2], say('cable-sata', 'Thin data cables for the drives.', 'Each links one drive to the motherboard. The drive also takes a power plug from the supply.', [['Speed', '6 Gb/s']]), b => {
     const pl = drivePlaces(C); C.dr.forEach((d, i) => { const [x, y, z, flat] = pl[i], hdd = d.k === 'hdd', e = [MB[0] - 12.2 + C.mobo.w, 38.5 - Math.min(C.mobo.h, 24) + 4.2 - i * 1.2, 1.4], low = Math.max(15.2, (dual ? k.floor + 2.9 : k.y0) + 3), s = flat ? hdd ? [x - 1.6, y - 1, z + 7.6] : [x - 5.2, y, z] : hdd ? [x - 1.6, y - 7.6, z - 1] : [x - 5.2, y, z], zz = Math.max(k.zb + .85, flat ? -2.1 : -3), a = [s];
       if (small && hdd) { const c = x - 5.6 - i * .45; a.push([s[0], s[1], s[2] + .8, .4], [c, s[1], s[2] + .8, .4], [c, k.floor + 3.4 - i * .5, s[2] + .8, .4], [c, k.floor + 3.4 - i * .5, .75, .5], [e[0] + 1, k.floor + 3.4 - i * .5, .75, .5], [e[0] + 1, e[1], .75, .4]); }
       else if (small) a.push([s[0] - .7, s[1], s[2], .4], [s[0] - .7, 21.75 - i * .4, s[2], .3], [s[0] - .7, 21.75 - i * .4, -.36, .3], [hx, 21.75 - i * .4, -.36, .5], [hx, 25.6 + i * .5, -.36, .4], [hx, 25.6 + i * .5, 1.6, .5]);
+      else if (hang) { const yy = hdd ? s[1] - .8 : y - 4.4, xs = hdd ? s[0] : s[0] - .7; a.push([xs, hdd ? yy : s[1], s[2], .4], ...(hdd ? [] : [[xs, yy, s[2], .4]]), [hx, yy, s[2], .5], [hx, low + 1 - i * .5, s[2], .5], [hx, low + 1 - i * .5, 1.6, .5]); }
       else if (flat) { const c = cageX(C) - 5.75 - i * .45; a.push(hdd ? [s[0], s[1], s[2] + .8, .4] : [c, s[1], s[2], .4]); if (hdd) a.push([c, s[1], s[2] + .8, .4]); a.push([c, s[1], zz, .5], [c, low - i * .5, zz, 1], [hx, low - i * .5, zz, .5], [hx, low - i * .5, 1.6, .5]); }
       else a.push(hdd ? [s[0], s[1] - .8, s[2], .4] : [s[0] - .8, s[1], s[2], .4], [2.3 - i * .4, hdd ? s[1] - .8 : s[1], s[2], .5], [2.3 - i * .4, low - i * .5, zz, 1], [hx, low - i * .5, zz, .5], [hx, low - i * .5, 1.6, .5]);
       a.push([e[0] + 1, e[1], 1.6, .5], e); ribbon(b, M.red, null, 2, 1, .24, .17, { frames: route(a, [0, 1, 0]), rad: 7 }); b.box(M.plastic, .9, .5, .5, ...e, .04); });

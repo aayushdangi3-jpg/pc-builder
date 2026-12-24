@@ -54,7 +54,7 @@ function ioBracket(b, L, T, HH, Z, nd) {
 /* ---------- cooling ---------- */
 function buildRadiator2(root, C) {
   const n = C.cooler.n, s = C.cooler.fan, L = n * s, W = s, e = L / 2, tk = e + .9, zc = radZ(C);
-  const g = node(root, 'radiator', `${L * 10} mm radiator`, { at: [C.radX, 43.4 - C.case.drop, zc], ex: [0, 23, 0], pose: [.5, 0, 0], view: [.35, .5, 1] });
+  const g = node(root, 'radiator', `${L * 10} mm radiator`, { ...(C.case.hang ? { at: hangRad(C), quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1))), ex: [22, 0, 0] } : { at: [C.radX, 43.4 - C.case.drop, zc], ex: [0, 23, 0], pose: [.5, 0, 0] }), view: [.35, .5, 1] });
   INFO.radiator[2] = [['Fans', `${n} × ${s * 10} mm`], ['Size', `${mm(C.radL)} × ${s * 10} × 27 mm`], ['Core', 'Aluminium']];
   const part = (k, nm, ex, make) => { const q = node(g, 'radiator-' + k, nm, { ex, view: [.4, .7, 1], ...(k === 'badge' ? { info: say('radiator-badge', 'The logo and the serial label.', 'Makers print or rivet their name on the side that faces the glass.') } : {}) }), b = new Batch(); make(b, q); b.done(q); };
   part('shell', 'Steel side channels', [0, 7, 0], b => { for (const t of [-1, 1]) { const p = rr(L, 2.7, .1), m = Math.round(L / 4.5); for (let i = 0; i < m; i++) p.holes.push(slot(-e + L / m * (i + .5), 0, 3, .7, .3)); b.ext(TH.case, p, .12, 0, 0, t * (W / 2 - .06) - .06); for (const u of [-1, 1]) { const q = rr(L, .9, .05); for (let f = 0; f < n; f++) for (const v of [-1, 1]) q.holes.push(hole(-e + s * (f + .5) + v * s * .4375, t * .2, .2)); b.ext(TH.case, q, .1, 0, u * 1.3 + .05, t * (W / 2 - .55), H); } } });
@@ -64,20 +64,19 @@ function buildRadiator2(root, C) {
   part('badge', 'Maker badge and labels', [0, 0, 6], (b, q) => { const col = TH.w ? '#4a4d52' : '#b9bdc3'; for (const t of [-1, 1]) decal(q, 6, 1.3, (c, w, h) => brandMark(c, C.cooler.brand, w / 2, h / 2, w * .9, h * .7, col), [0, 0, t * (W / 2 + .015)], [0, t > 0 ? 0 : PI, 0], { metal: .4 }); decal(q, 1.5, 2.2, (c, w, h) => { c.fillStyle = '#e9eaec'; c.fillRect(0, 0, w, h); txt(c, L * 10 + ' mm', w / 2, h * .14, h * .11, { f: 'Arial', c: '#16181b' }); qr(c, w * .2, h * .26, w * .6, n + s, '#16181b', '#e9eaec'); cert(c, w * .06, h * .88, h * .09, '#33363b'); }, [-tk - .96, 0, 2.6], [0, -H, 0], { solid: true }); }, );
   part('tanks', 'End tanks and ports', [0, -7.6, 0], b => { for (const t of [-1, 1]) b.box(TH.case, 1.9, 2.6, W, t * tk, 0, 0, .3).box(TH.case, .2, 2.3, W - .4, t * (e - .05), 0, 0, .03); for (const z of [8.5 - zc, 11.5 - zc]) b.cyl(M.nickel, .62, .5, tk, -1.5, z, 'y', 24).cyl(M.nickel, .45, .9, tk, -2, z, 'y', 24); b.cyl(M.nickel, .5, .12, -tk, 1.34, 0, 'y', 24).cyl(M.black, .22, .14, -tk, 1.35, 0, 'y', 6); });
 }
-const radZ = C => C.cooler.fan === 14 ? Math.min(11, C.case.Z - 7.9) : 10; // wide radiators sit toward the glass, clear of the board
 const FI = fan => fan === 12 ? 0 : fan;
 /* Where each group sits. rot points the fan's face the way 'face' says; fans in a group stack along y (dir 1) or x. */
 function fanPlaces(C) {
   const k = C.case, L = C.lay, o = {}, f = frontBank(C); if (L.side) o.side = { at: k.style === 'angle' ? [k.F - 6, sideY(k), k.Z - 6] : [sideX(k), sideY(k), .5], rot: k.style === 'angle' ? [0, PI / 4, 0] : [0, 0, 0], ex: k.style === 'angle' ? [24, 0, 24] : [24, 0, 0], dir: 1, face: 'inner' };
-  if (L.bottom) o.bottom = { at: k.type === 'dual' ? [k.F > 18 ? -1.5 : -4, k.floor + 4.35, 9.8] : [k.bf > 2 ? k.F - 21.5 : /^Vector/.test(k.line) ? -7 : -2, k.sh + 1.42, Math.min(10, k.Z - 9.1)], rot: [-H, 0, 0], ex: [0, 0, 27], dir: 0, face: 'inner' }; if (L.front) o.front = { at: [f.x + 1.25, f.y, f.z], rot: [0, H, 0], ex: [16, 0, 0], dir: 1, face: 'outer' };
-  if (C.cooler.k === 'aio') o.top = { at: [C.radX, 40.75 - k.drop, radZ(C)], rot: [H, 0, 0], ex: [0, 13, 0], dir: 0, face: 'inner' }; else if (L.top) o.top = { at: [-22.7 + L.top.n * 6.01, k.T - 2, 10], rot: [H, 0, 0], ex: [0, 16, 0], dir: 0, face: 'inner' };
+  if (L.bottom) o.bottom = { at: k.type === 'dual' ? [k.F > 18 ? -1.5 : -4, k.floor + 4.35, 9.8] : [k.hang ? 3 : !k.sh ? -11.1 : k.bf > 2 ? k.F - 21.5 : /^Vector/.test(k.line) ? -7 : k.line === 'SKY 3' ? k.F - 13.6 : -2, (k.sh ?? k.y0 + .3) + 1.42, !k.sh && !k.hang ? 8.6 : Math.min(10, k.Z - 9.1)], rot: [-H, 0, 0], ex: [0, 0, 27], dir: 0, face: 'inner' }; if (L.front) o.front = { at: [f.x + 1.25, f.y, f.z], rot: [0, H, 0], ex: [16, 0, 0], dir: 1, face: 'outer' };
+  if (k.hang) { if (C.cooler.k === 'aio') { const [x, y, z] = hangRad(C); o.front = { at: [x - 2.6, y, z], rot: [0, H, 0], ex: [15, 0, 0], dir: 1, face: 'outer' }; } } else if (C.cooler.k === 'aio') o.top = { at: [C.radX, 40.75 - k.drop, radZ(C)], rot: [H, 0, 0], ex: [0, 13, 0], dir: 0, face: 'inner' }; else if (L.top) o.top = { at: [-22.7 + L.top.n * 6.01, k.T - 2, 10], rot: [H, 0, 0], ex: [0, 16, 0], dir: 0, face: 'inner' };
   if (L.rear) o.rear = { at: [-21.7, 32, 10.7], rot: [0, H, 0], ex: [-20, 0, 6], dir: 0, face: 'inner' }; return o;
 }
 const fanOff = (l, i) => (i - (l.n - 1) / 2) * (l.size + .02);
 function fanInfo(S, l) { const way = l.dir === 'in' ? 'It pulls cool air into the case.' : 'It pushes warm air out of the case.'; return say('fx-' + S.id + l.dir, S.about, way + (S.rev ? ' The blades are reversed, so air comes out of the lit side.' : ' Air enters the open side and leaves past the struts.'), [['Model', S.brand + ' ' + S.line], ['Size', `120 × ${S.th} mm`], ['Blades', S.blades + (S.rev ? ', reversed' : '')], ...(S.rpm ? [['Top speed', S.rpm.toLocaleString('en') + ' rpm']] : []), ['Lighting', S.lit ? 'Addressable RGB' : 'None']]); }
 function buildFans2(root, C) {
-  const k = C.case, a = C.cooler, P = fanPlaces(C), L = { ...C.lay }; if (a.k === 'aio' && !L.top) L.top = { n: a.n, size: a.fan, dir: 'out', ids: Array(a.n).fill(''), rad: 1 };
-  const NM = { front: 'Front fans', side: 'Side fans', bottom: 'Bottom fans', top: a.k === 'aio' ? 'Radiator fans' : 'Top fans' };
+  const k = C.case, a = C.cooler, P = fanPlaces(C), L = { ...C.lay }; const RG = radGroup(C); if (a.k === 'aio' && !L[RG]) L[RG] = { n: a.n, size: a.fan, dir: k.hang ? 'in' : 'out', ids: Array(a.n).fill(''), rad: 1 };
+  const NM = { front: k.hang && a.k === 'aio' ? 'Radiator fans' : 'Front fans', side: 'Side fans', bottom: 'Bottom fans', top: a.k === 'aio' ? 'Radiator fans' : 'Top fans' };
   for (const [g, nm] of [['top'], ['side'], ['bottom'], ['front'], ['rear']]) {
     const l = L[g], p = P[g]; if (!l || !l.rad && !l.ids.some(Boolean)) continue;
     if (l.rad) fanTheme(a); else { TH.fan = k.white ? cm('fanW', 0xe4e6e9, 0, .45) : M.plastic; TH.w = k.white ? 1 : 0; TH.fk = k.led ? 'rgb' : 'plain'; }
@@ -114,7 +113,7 @@ function buildAir(root, C) {
 
 /* ---------- drives ---------- */
 function drivePlaces(C) {
-  const k = C.case; if (k.type === 'dual') return [[8, k.floor + 11.7, -5.2, 0], [8, k.floor + 27.5, -5.2, 0]]; if (!k.sh) { let n = 0; return C.dr.map((d, i) => d.k === 'hdd' ? [k.F - 6.2, k.floor + 3.4 + 3 * n++, k.Z - 9.6, 1] : [-13, 26 - i * 8.6, -1, 0]); } // hard disks lie on the floor below the power supply
+  const k = C.case; if (k.hang) return [[-13, 27.6, -3.9, 0], [-13, 12.6, -3.9, 0]]; if (k.type === 'dual') return [[8, k.floor + 11.7, -5.2, 0], [8, k.floor + 27.5, -5.2, 0]]; if (!k.sh) { let n = 0; return C.dr.map((d, i) => d.k === 'hdd' ? [k.F - 6.2, k.floor + 3.4 + 3 * n++, k.Z - 9.6, 1] : [-13, 26 - i * 8.6, -1, 0]); } // hard disks lie on the floor below the power supply
   if (shroudEnd(C) < 7.4) return [[9.5, 30, -3.6, 0], [9.5, 14, -3.6, 0]]; // no room beside the supply: behind the tray
   const z = k.Z - 9.6; const x = cageX(C); return [[x, k.y0 + 2.3, z, 1], [x, k.y0 + 5.6, z, 1]]; // flag 1: lies flat in the power supply cover
 }
@@ -147,7 +146,7 @@ function boardHoles(m) { const r = -12.2 + m.w, b = 15.25 - m.h, xs = m.f === 'I
 function psuPlace(C) {
   const k = C.case, sfx = C.psu.f === 'SFX', s = sfx ? [12.5 / 15, 6.35 / 8.6, C.psu.len / 16] : [1, 1, Math.min(C.psu.len, 22) / 16], V = (x, y, z) => new THREE.Vector3(x, y, z), W = 15 * s[0], Hh = 8.6 * s[1], D = 16 * s[2]; let m, at;
   if (k.type === 'dual') { m = [V(0, -1, 0), V(0, 0, -1), V(1, 0, 0)]; at = [-22.9 + D / 2, k.floor + 3.4 + W / 2, -5.4]; }
-  else if (k.sh) { m = [V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)]; at = [-22.9 + D / 2, k.y0 + .35 + Hh / 2, k.Z - .9 - W / 2]; }
+  else if (k.sh || k.hang) { m = [V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)]; at = [-22.9 + D / 2, (k.hang ? 39.6 : k.y0) + .35 + Hh / 2, k.Z - .9 - W / 2]; }
   else { m = [V(0, 0, 1), V(-1, 0, 0), V(0, -1, 0)]; at = [k.F - .55 - Hh / 2, 38 - D / 2, k.Z - 1.6 - W / 2]; if (!k.psu.includes(C.psu.f)) at[0] = k.F + 2.2 - Hh / 2; }
-  return { quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...m)), at, scale: s, flip: k.type !== 'dual' && !!k.sh, ex: k.type === 'dual' ? [-6, 0, -42] : k.sh ? [-8, -2, 30] : [20, 4, 12] };
+  return { quat: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...m)), at, scale: s, flip: k.type !== 'dual' && !!(k.sh || k.hang), ex: k.hang ? [-6, 14, 26] : k.type === 'dual' ? [-6, 0, -42] : k.sh ? [-8, -2, 30] : [20, 4, 12] };
 }
